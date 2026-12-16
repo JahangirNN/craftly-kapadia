@@ -20,6 +20,7 @@ export interface CatalogProduct {
   collections: string[];
   image: string;
   url: string;
+  description: string;
   single_tier: TierInfo | null;
   bulk_tier: TierInfo | null;
   bulk_tiers: TierInfo[];
@@ -44,6 +45,7 @@ export interface CatalogMeta {
   bulk_in_stock_count: number;
   single_in_stock_count: number;
   verified_count: number;
+  with_description_count?: number;
   total_collections: number;
   collections: CollectionSummary[];
 }

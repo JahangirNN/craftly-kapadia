@@ -4,6 +4,7 @@ Handles both Shopify /products.json (decimal string prices, no 'available' field
 and /products/{handle}.js (integer paise/cents prices, boolean 'available' field).
 Pure functions only, zero classes.
 """
+import html
 import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -97,8 +98,12 @@ def _resolve_variant_pack_qty(raw_variant: Dict[str, Any]) -> int:
 def _strip_html(html_text: Optional[str]) -> str:
     if not html_text:
         return ""
-    cleaned = re.sub(r"<[^>]+>", " ", html_text)
-    return re.sub(r"\s+", " ", cleaned).strip()
+    text = re.sub(r"<br\s*/?>|</p>|</li>|</div>|</h[1-6]>", "\n", html_text, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    lines = [re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in text.splitlines()]
+    joined = "\n".join(lines)
+    return re.sub(r"\n{3,}", "\n\n", joined).strip()
 
 
 def classify_dual_tiers(
@@ -235,6 +240,7 @@ def normalize_product_from_json(
         "single_in_stock": tiers["single_in_stock"],
         "bulk_in_stock": tiers["bulk_in_stock"],
         "availability": tiers["availability"],
+        "body_html": (raw.get("body_html") or "").strip(),
         "description_text": _strip_html(raw.get("body_html")),
         "published_at": raw.get("published_at"),
         "source_updated_at": raw.get("updated_at"),
@@ -297,6 +303,11 @@ def merge_js_stock_payload(
 
     if js_payload.get("title"):
         updated["title"] = str(js_payload["title"]).strip()
+
+    js_desc = js_payload.get("description")
+    if isinstance(js_desc, str) and js_desc.strip():
+        updated["body_html"] = js_desc.strip()
+        updated["description_text"] = _strip_html(js_desc)
 
     new_single_price = (tiers["single_tier"] or {}).get("price")
     new_bulk_price = (tiers["bulk_tier"] or {}).get("price")

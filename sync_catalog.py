@@ -227,7 +227,20 @@ def apply_price_sweep_product(
         and round(float(old_bulk_price), 2) != round(float(new_bulk_price), 2)
     )
 
+    desc_changed = (
+        ("body_html" not in existing and bool(updated.get("body_html")))
+        or (
+            bool(updated.get("description_text"))
+            and updated.get("description_text") != existing.get("description_text")
+        )
+    )
+    if not updated.get("body_html") and existing.get("body_html"):
+        updated["body_html"] = existing["body_html"]
+        updated["description_text"] = existing.get("description_text", "")
+
     if not (single_price_changed or bulk_price_changed):
+        if desc_changed:
+            return updated, None, False
         return existing, None, False
 
     now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -316,6 +329,8 @@ def run_fast_price_sweep(
                 save_product(to_save, base_dir=target_db)
                 append_delta_event(evt, queue_file=queue_file)
                 stats["price_updates"] += 1
+            elif to_save is not existing:
+                save_product(to_save, base_dir=target_db)
 
         if len(batch) < 250:
             break

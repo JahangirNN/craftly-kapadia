@@ -76,6 +76,12 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
           SKU: <span className="font-mono text-slate-300">{product.source_sku || '—'}</span>
         </p>
 
+        {product.description && (
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+            {product.description}
+          </p>
+        )}
+
         {/* Side-by-side Single vs Bulk pricing */}
         <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-xs">
           <div>
@@ -119,7 +125,7 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 hover:text-white"
           >
             <Code2 className="h-3.5 w-3.5" />
-            Inspect JSON
+            Details / JSON
           </button>
           <a
             href={product.url}

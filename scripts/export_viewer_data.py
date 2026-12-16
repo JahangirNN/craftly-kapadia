@@ -6,6 +6,7 @@ Strips body_html and raw bloat so all ~8,827 products stay compact and fast to f
 Pure functions only, zero classes.
 """
 import argparse
+import html
 import json
 import os
 import sys
@@ -52,6 +53,7 @@ def build_lean_viewer_product(product: Dict[str, Any]) -> Dict[str, Any]:
         "collections": product.get("collections", []),
         "image": product.get("image", ""),
         "url": product.get("url", ""),
+        "description": html.unescape(product.get("description_text") or "").strip(),
         "single_tier": single_tier,
         "bulk_tier": bulk_tier,
         "bulk_tiers": bulk_tiers,
@@ -85,6 +87,7 @@ def export_catalog_for_viewer(
     bulk_in_stock_count = 0
     single_in_stock_count = 0
     verified_count = 0
+    with_description_count = 0
 
     for p in products:
         lean = build_lean_viewer_product(p)
@@ -96,6 +99,8 @@ def export_catalog_for_viewer(
             single_in_stock_count += 1
         if lean["last_verified_at"]:
             verified_count += 1
+        if lean["description"]:
+            with_description_count += 1
 
         for col in lean["collections"]:
             collection_counts[col] = collection_counts.get(col, 0) + 1
@@ -121,6 +126,7 @@ def export_catalog_for_viewer(
         "bulk_in_stock_count": bulk_in_stock_count,
         "single_in_stock_count": single_in_stock_count,
         "verified_count": verified_count,
+        "with_description_count": with_description_count,
         "total_collections": len(collections_summary),
         "collections": collections_summary,
     }
@@ -143,6 +149,7 @@ def export_catalog_for_viewer(
         "total_products": len(lean_catalog),
         "bulk_in_stock_count": bulk_in_stock_count,
         "single_in_stock_count": single_in_stock_count,
+        "with_description_count": with_description_count,
         "total_collections": len(collections_summary),
     }
 

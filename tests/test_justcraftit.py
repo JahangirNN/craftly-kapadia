@@ -338,7 +338,9 @@ class TestAtomicDbAndScheduler(unittest.TestCase):
             exported = json.load(f)
         self.assertNotIn("body_html", exported[0])
         self.assertNotIn("description_text", exported[0])
+        self.assertEqual(exported[0]["description"], "Huge HTML description")
         self.assertEqual(exported[0]["bulk_tier"]["price"], 199.0)
+        self.assertEqual(summary["with_description_count"], 1)
 
 
 class TestGuruTechniques(unittest.TestCase):
@@ -469,6 +471,28 @@ class TestGuruTechniques(unittest.TestCase):
         self.assertFalse(updated["bulk_in_stock"])
         self.assertEqual(updated["last_verified_at"], "2026-12-16T01:00:00Z")
         self.assertEqual(updated["collections"], ["beads"])
+
+    def test_description_unescaping_and_js_merge(self) -> None:
+        raw = {
+            "id": 77,
+            "handle": "resin-mould",
+            "title": "Resin Mould",
+            "body_html": "<p>Craft &amp; Art</p><p>Line 2<br/>Line 3</p>",
+            "variants": [{"id": 1, "title": "1 Pc", "sku": "RM-1", "price": "99.00"}],
+        }
+        norm = normalize_product_from_json(raw)
+        self.assertEqual(norm["body_html"], "<p>Craft &amp; Art</p><p>Line 2<br/>Line 3</p>")
+        self.assertEqual(norm["description_text"], "Craft & Art\nLine 2\nLine 3")
+
+        js_payload = {
+            "id": 77,
+            "title": "Resin Mould",
+            "description": "<p>Updated &amp; Clean</p>",
+            "variants": [{"id": 1, "title": "1 Pc", "price": 9900, "available": True}],
+        }
+        updated, _ = merge_js_stock_payload(norm, js_payload)
+        self.assertEqual(updated["body_html"], "<p>Updated &amp; Clean</p>")
+        self.assertEqual(updated["description_text"], "Updated & Clean")
 
 
 if __name__ == "__main__":

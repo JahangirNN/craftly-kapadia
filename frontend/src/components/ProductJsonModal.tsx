@@ -69,9 +69,31 @@ export function ProductJsonModal({ product, onClose }: ProductJsonModalProps) {
           </div>
         </div>
 
-        <pre className="flex-1 overflow-auto bg-slate-950 p-4 text-xs leading-relaxed text-emerald-300">
-          {rawJson}
-        </pre>
+        <div className="flex-1 overflow-auto bg-slate-950">
+          <div className="border-b border-slate-800 bg-slate-900/50 p-4">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+              Product Description
+            </h4>
+            {product.description ? (
+              <p className="whitespace-pre-line text-xs leading-relaxed text-slate-200">
+                {product.description}
+              </p>
+            ) : (
+              <p className="text-xs italic text-slate-500">
+                No description listed on justcraftit.in.
+              </p>
+            )}
+          </div>
+
+          <div className="p-4">
+            <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Raw JSON
+            </h4>
+            <pre className="overflow-x-auto text-xs leading-relaxed text-emerald-300">
+              {rawJson}
+            </pre>
+          </div>
+        </div>
       </div>
     </div>
   );

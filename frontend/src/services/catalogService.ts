@@ -56,6 +56,9 @@ export function filterAndSortProducts(
     if (p.tags.some((t) => t.toLowerCase().includes(query))) {
       return true;
     }
+    if ((p.description || '').toLowerCase().includes(query)) {
+      return true;
+    }
     return false;
   });
 
