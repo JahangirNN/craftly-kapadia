@@ -494,6 +494,75 @@ class TestGuruTechniques(unittest.TestCase):
         self.assertEqual(updated["body_html"], "<p>Updated &amp; Clean</p>")
         self.assertEqual(updated["description_text"], "Updated & Clean")
 
+    def test_bug_hunt_daemon_auditor(self) -> None:
+        import importlib.util
+        from datetime import datetime, timedelta, timezone
+
+        spec = importlib.util.spec_from_file_location(
+            "audit_daemon_logs",
+            os.path.join(os.path.dirname(os.path.dirname(__file__)), ".agents", "skills", "bug-hunt-daemon", "scripts", "audit_daemon_logs.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        now_local = datetime.now()
+        ts = now_local.strftime("%Y-%m-%d %H:%M:%S")
+        fresh_log = os.path.join(self.tmp_dir, "freshner.log")
+        err_log = os.path.join(self.tmp_dir, "errors.log")
+        idx_file = os.path.join(self.tmp_dir, "index.json")
+        events_file = os.path.join(self.tmp_dir, "delta_events.jsonl")
+
+        with open(fresh_log, "w", encoding="utf-8") as f:
+            f.write(f"{ts}.100 | INFO     | sync_catalog:339 - Fast price sweep complete: {{'pages': 39, 'scanned': 9600}}\n")
+            f.write(f"{ts}.200 | WARNING  | storage.network:108 - HTTP 429 rate-limited on https://www.justcraftit.in/products/a.js\n")
+            f.write(f"{ts}.300 | INFO     | scraper.delta:139 - [DELTA:UPDATE] item-a -> BulkStock True -> False\n")
+            f.write(f"{ts}.400 | INFO     | sync_catalog:488 - Checkpoint 500/9700: checked=500, price_changes=1, stock_changes=2\n")
+            f.write(f"{ts}.500 | SUCCESS  | __main__:118 - Cycle #1 Completed | Checked: 500, Skipped: 10, Price Shifts: 1, Stock Shifts: 2, Errors: 0\n")
+
+        with open(err_log, "w", encoding="utf-8") as f:
+            f.write(f"{ts}.250 | ERROR    | scripts.publish_viewer:110 - git push failed: timeout\n")
+
+        now_utc = datetime.now(timezone.utc)
+        idx_data = {
+            "item-a": {
+                "handle": "item-a",
+                "bulk_in_stock": False,
+                "single_in_stock": True,
+                "delisted": False,
+                "delist_strikes": 1,
+                "last_verified_at": (now_utc - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
+            "item-b": {
+                "handle": "item-b",
+                "bulk_in_stock": None,
+                "single_in_stock": None,
+                "delisted": False,
+                "delist_strikes": 0,
+                "last_verified_at": None,
+            },
+        }
+        with open(idx_file, "w", encoding="utf-8") as f:
+            json.dump(idx_data, f)
+        with open(events_file, "w", encoding="utf-8") as f:
+            f.write('{"event_id":"evt_1"}\n')
+
+        cutoff = now_local - timedelta(hours=1)
+        f_res = mod.audit_freshner_log(fresh_log, cutoff)
+        e_res = mod.audit_errors_log(err_log, cutoff)
+        c_res = mod.audit_catalog_freshness(idx_file, events_file, now_utc=now_utc)
+
+        self.assertEqual(len(f_res["completed_cycles"]), 1)
+        self.assertEqual(f_res["latest_checkpoint"]["current"], 500)
+        self.assertEqual(f_res["warnings_total"], 1)
+        self.assertEqual(f_res["warning_categories"]["http_429_rate_limit"], 1)
+        self.assertEqual(f_res["delta_updates"], 1)
+        self.assertEqual(e_res["total_errors"], 1)
+        self.assertEqual(c_res["total_indexed"], 2)
+        self.assertEqual(c_res["verified_within_2h"], 1)
+        self.assertEqual(c_res["never_verified"], 1)
+        self.assertEqual(c_res["active_delist_strikes"], 1)
+        self.assertEqual(c_res["delta_events_total"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
