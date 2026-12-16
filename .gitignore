@@ -9,6 +9,7 @@ venv/
 
 # Local JSON Database (9,731+ files stay local; exported bundle in frontend/public/data/ is committed)
 storage/db/
+storage/daemon.pid
 
 # Logs & Runtime Locks
 logs/

@@ -324,6 +324,37 @@ def merge_js_stock_payload(
         and old_bulk_stock != new_bulk_stock
     )
 
+    changed_variants: List[Dict[str, Any]] = []
+    changed_variant_prices: List[Dict[str, Any]] = []
+    for v in tiers["variants"]:
+        prev = existing_by_id.get(v.get("variant_id"))
+        if not prev:
+            continue
+        old_in_stock = prev.get("in_stock")
+        new_in_stock = v.get("in_stock")
+        if old_in_stock is not None and new_in_stock is not None and old_in_stock != new_in_stock:
+            changed_variants.append({
+                "variant_id": v.get("variant_id"),
+                "sku": v.get("sku", ""),
+                "title": v.get("title", ""),
+                "old_in_stock": old_in_stock,
+                "new_in_stock": new_in_stock,
+            })
+        old_v_price = prev.get("price")
+        new_v_price = v.get("price")
+        if (
+            old_v_price is not None
+            and new_v_price is not None
+            and round(float(old_v_price), 2) != round(float(new_v_price), 2)
+        ):
+            changed_variant_prices.append({
+                "variant_id": v.get("variant_id"),
+                "sku": v.get("sku", ""),
+                "title": v.get("title", ""),
+                "old_price": old_v_price,
+                "new_price": new_v_price,
+            })
+
     diff = {
         "single_price_changed": single_price_changed,
         "old_single_price": old_single_price,
@@ -337,11 +368,15 @@ def merge_js_stock_payload(
         "bulk_stock_changed": bulk_stock_changed,
         "old_bulk_stock": old_bulk_stock,
         "new_bulk_stock": new_bulk_stock,
+        "changed_variants": changed_variants,
+        "changed_variant_prices": changed_variant_prices,
         "has_any_change": any([
             single_price_changed,
             bulk_price_changed,
             single_stock_changed,
             bulk_stock_changed,
+            bool(changed_variants),
+            bool(changed_variant_prices),
         ]),
     }
     return updated, diff

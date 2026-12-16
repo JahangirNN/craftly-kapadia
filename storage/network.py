@@ -1,9 +1,11 @@
 """
 Polite Standard HTTP Network Client
-Uses httpx.Client with conservative connection limits and explicit challenge detection.
-Never attempts to bypass CAPTCHAs, JS challenges, or bot-management gates.
+Uses httpx.Client with conservative connection limits, ADR 0027 429 retry/hysteresis,
+and explicit challenge detection. Never attempts to bypass CAPTCHAs or bot-management gates.
 Pure functions only, zero classes.
 """
+import random
+import time
 from typing import Any, Dict, Optional, Tuple
 import httpx
 
@@ -67,74 +69,97 @@ def _execute_get(
     limiter: Optional[Dict[str, Any]] = None,
     store_name: str = "justcraftit",
     accept_json: bool = True,
+    throttle_threshold: int = 5,
+    max_429_retries: int = 2,
 ) -> Dict[str, Any]:
     """
-    Acquire a polite rate-limiter permit and execute a single HTTP GET.
-    Trips the circuit breaker on 429/403 or challenge HTML without retrying/bypassing.
+    Acquire a polite rate-limiter permit and execute HTTP GET with transient 429 retry
+    and ADR 0027 throttle hysteresis. Immediately stops on 403 / challenge HTML.
     """
-    try:
-        if limiter is not None:
-            limiter["acquire_permit"]()
-        else:
-            acquire_permit(store_name)
-    except CircuitBreakerOpenError as err:
-        return {"status": "blocked", "http_status": 0, "error": str(err), "circuit_open": True}
+    for attempt in range(max_429_retries + 1):
+        try:
+            if limiter is not None:
+                limiter["acquire_permit"]()
+            else:
+                acquire_permit(store_name)
+        except CircuitBreakerOpenError as err:
+            return {"status": "blocked", "http_status": 0, "error": str(err), "circuit_open": True}
 
-    try:
-        resp = client.get(url, headers=get_default_headers(accept_json=accept_json))
-    except httpx.HTTPError as err:
-        return {"status": "error", "http_status": 0, "error": str(err)}
+        try:
+            resp = client.get(url, headers=get_default_headers(accept_json=accept_json))
+        except httpx.HTTPError as err:
+            return {"status": "error", "http_status": 0, "error": str(err)}
 
-    challenge = is_challenge_response(resp.status_code, resp.text)
-    if challenge == "rate_limited":
-        retry_after = parse_retry_after(resp.headers.get("Retry-After"), default_cooldown=60.0)
-        if limiter is not None:
-            limiter["record_throttle"](threshold=1, cooldown_seconds=retry_after)
-        else:
-            record_throttle(store_name, threshold=1, cooldown_seconds=retry_after)
-        log_warning(f"HTTP 429 rate-limited on {url}; circuit breaker cooldown {retry_after:.0f}s")
-        return {
-            "status": "rate_limited",
-            "http_status": resp.status_code,
-            "retry_after": retry_after,
-            "error": "HTTP 429 Too Many Requests",
-        }
+        challenge = is_challenge_response(resp.status_code, resp.text)
+        if challenge == "rate_limited":
+            retry_after_short = parse_retry_after(resp.headers.get("Retry-After"), default_cooldown=3.0)
+            if retry_after_short <= 15.0 and attempt < max_429_retries:
+                time.sleep(retry_after_short + random.uniform(0.5, 1.5))
+                continue
 
-    if challenge == "blocked":
-        if limiter is not None:
-            _, expiry = limiter["record_throttle"](threshold=1, cooldown_seconds=None)
-        else:
-            _, expiry = record_throttle(store_name, threshold=1, cooldown_seconds=None)
-        log_warning(
-            f"HTTP {resp.status_code} challenge/block detected on {url}; "
-            f"tripped escalating circuit breaker (until epoch {expiry:.0f})."
-        )
-        return {
-            "status": "blocked",
-            "http_status": resp.status_code,
-            "error": f"HTTP {resp.status_code} challenge/blocked",
-        }
+            cooldown = parse_retry_after(resp.headers.get("Retry-After"), default_cooldown=60.0)
+            if limiter is not None:
+                tripped, expiry = limiter["record_throttle"](
+                    threshold=throttle_threshold, cooldown_seconds=cooldown
+                )
+            else:
+                tripped, expiry = record_throttle(
+                    store_name, threshold=throttle_threshold, cooldown_seconds=cooldown
+                )
+            log_warning(
+                f"HTTP 429 rate-limited on {url}; tripped={tripped} (cooldown={cooldown:.0f}s, expiry={expiry:.0f})"
+            )
+            return {
+                "status": "rate_limited",
+                "http_status": resp.status_code,
+                "retry_after": cooldown,
+                "circuit_tripped": tripped,
+                "error": "HTTP 429 Too Many Requests",
+            }
 
-    if resp.status_code == 404:
+        if challenge == "blocked":
+            if limiter is not None:
+                _, expiry = limiter["record_throttle"](threshold=1, cooldown_seconds=None)
+            else:
+                _, expiry = record_throttle(store_name, threshold=1, cooldown_seconds=None)
+            log_warning(
+                f"HTTP {resp.status_code} challenge/block detected on {url}; "
+                f"tripped escalating circuit breaker (until epoch {expiry:.0f})."
+            )
+            return {
+                "status": "blocked",
+                "http_status": resp.status_code,
+                "circuit_tripped": True,
+                "error": f"HTTP {resp.status_code} challenge/blocked",
+            }
+
+        if resp.status_code == 404:
+            if limiter is not None:
+                limiter["record_success"]()
+            else:
+                record_success(store_name)
+            return {"status": "not_found", "http_status": 404}
+
+        if resp.status_code >= 400:
+            return {
+                "status": "error",
+                "http_status": resp.status_code,
+                "error": f"HTTP {resp.status_code}",
+            }
+
         if limiter is not None:
             limiter["record_success"]()
         else:
             record_success(store_name)
-        return {"status": "not_found", "http_status": 404}
 
-    if resp.status_code >= 400:
         return {
-            "status": "error",
+            "status": "ok",
             "http_status": resp.status_code,
-            "error": f"HTTP {resp.status_code}",
+            "final_url": str(getattr(resp, "url", "") or ""),
+            "response": resp,
         }
 
-    if limiter is not None:
-        limiter["record_success"]()
-    else:
-        record_success(store_name)
-
-    return {"status": "ok", "http_status": resp.status_code, "response": resp}
+    return {"status": "rate_limited", "http_status": 429, "error": "HTTP 429 retries exhausted"}
 
 
 def fetch_json(
@@ -142,16 +167,31 @@ def fetch_json(
     client: httpx.Client,
     limiter: Optional[Dict[str, Any]] = None,
     store_name: str = "justcraftit",
+    throttle_threshold: int = 5,
+    max_429_retries: int = 2,
 ) -> Dict[str, Any]:
     """Fetch and parse JSON from url with polite rate limiting and challenge detection."""
-    res = _execute_get(url, client=client, limiter=limiter, store_name=store_name, accept_json=True)
+    res = _execute_get(
+        url,
+        client=client,
+        limiter=limiter,
+        store_name=store_name,
+        accept_json=True,
+        throttle_threshold=throttle_threshold,
+        max_429_retries=max_429_retries,
+    )
     if res["status"] != "ok":
         return res
 
     resp: httpx.Response = res["response"]
     try:
         data = resp.json()
-        return {"status": "success", "http_status": resp.status_code, "data": data}
+        return {
+            "status": "success",
+            "http_status": resp.status_code,
+            "final_url": res.get("final_url", ""),
+            "data": data,
+        }
     except Exception as err:
         return {
             "status": "error",
@@ -165,11 +205,26 @@ def fetch_text(
     client: httpx.Client,
     limiter: Optional[Dict[str, Any]] = None,
     store_name: str = "justcraftit",
+    throttle_threshold: int = 5,
+    max_429_retries: int = 2,
 ) -> Dict[str, Any]:
     """Fetch text/XML from url with polite rate limiting and challenge detection."""
-    res = _execute_get(url, client=client, limiter=limiter, store_name=store_name, accept_json=False)
+    res = _execute_get(
+        url,
+        client=client,
+        limiter=limiter,
+        store_name=store_name,
+        accept_json=False,
+        throttle_threshold=throttle_threshold,
+        max_429_retries=max_429_retries,
+    )
     if res["status"] != "ok":
         return res
 
     resp: httpx.Response = res["response"]
-    return {"status": "success", "http_status": resp.status_code, "text": resp.text}
+    return {
+        "status": "success",
+        "http_status": resp.status_code,
+        "final_url": res.get("final_url", ""),
+        "text": resp.text,
+    }

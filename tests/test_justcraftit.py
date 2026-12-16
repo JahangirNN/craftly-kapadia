@@ -9,7 +9,7 @@ import tempfile
 import time
 import unittest
 
-from scraper.delta import apply_delta_result
+from scraper.delta import apply_delta_result, fetch_product_js
 from scraper.parser import (
     classify_dual_tiers,
     extract_pack_quantity,
@@ -18,6 +18,7 @@ from scraper.parser import (
     parse_price,
 )
 from scripts.export_viewer_data import export_catalog_for_viewer
+from storage.daemon_lock import acquire_daemon_lock, is_daemon_locked, release_daemon_lock
 from storage.db import (
     append_delta_event,
     build_and_save_index,
@@ -37,7 +38,7 @@ from storage.rate_limiter import (
     record_throttle,
     reset_rate_limiter,
 )
-from sync_catalog import select_due_products
+from sync_catalog import apply_price_sweep_product, select_due_products
 
 
 class TestDualTierParser(unittest.TestCase):
@@ -338,6 +339,136 @@ class TestAtomicDbAndScheduler(unittest.TestCase):
         self.assertNotIn("body_html", exported[0])
         self.assertNotIn("description_text", exported[0])
         self.assertEqual(exported[0]["bulk_tier"]["price"], 199.0)
+
+
+class TestGuruTechniques(unittest.TestCase):
+    def setUp(self) -> None:
+        reset_rate_limiter()
+        self.tmp_dir = tempfile.mkdtemp(prefix="jci_guru_")
+
+    def tearDown(self) -> None:
+        reset_rate_limiter()
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_daemon_singleton_lock_and_release(self) -> None:
+        pid_path = os.path.join(self.tmp_dir, "daemon.pid")
+        acquired, handle, pid = acquire_daemon_lock(pid_path=pid_path)
+        self.assertTrue(acquired)
+        self.assertIsNotNone(handle)
+        self.assertEqual(pid, os.getpid())
+        self.assertTrue(is_daemon_locked(pid_path=pid_path))
+
+        # Duplicate acquire must fail and report active PID
+        acquired2, handle2, pid2 = acquire_daemon_lock(pid_path=pid_path)
+        self.assertFalse(acquired2)
+        self.assertIsNone(handle2)
+        self.assertEqual(pid2, os.getpid())
+
+        release_daemon_lock(handle, pid_path=pid_path)
+        self.assertFalse(os.path.exists(pid_path))
+
+    def test_throttle_threshold_5_hysteresis(self) -> None:
+        configure_store_rate_limits(
+            "justcraftit",
+            requests_per_second=10.0,
+            delay_seconds=0.0,
+            jitter_min_seconds=0.0,
+            jitter_max_seconds=0.0,
+        )
+        for i in range(4):
+            tripped, _ = record_throttle("justcraftit", threshold=5, cooldown_seconds=60.0)
+            self.assertFalse(tripped, f"Throttle #{i + 1} should not trip threshold=5")
+            self.assertFalse(is_circuit_open("justcraftit"))
+
+        tripped5, _ = record_throttle("justcraftit", threshold=5, cooldown_seconds=60.0)
+        self.assertTrue(tripped5)
+        self.assertTrue(is_circuit_open("justcraftit"))
+
+    def test_redirect_to_homepage_and_empty_payload_delist_detection(self) -> None:
+        import httpx
+
+        def _handler_redirect(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(302, headers={"Location": "https://www.justcraftit.in/"})
+
+        def _handler_home(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/":
+                return httpx.Response(200, json={"home": True})
+            return httpx.Response(302, headers={"Location": "https://www.justcraftit.in/"})
+
+        transport_redir = httpx.MockTransport(_handler_home)
+        with httpx.Client(transport=transport_redir, follow_redirects=True) as client:
+            res = fetch_product_js("deleted-slug", client=client, limiter={
+                "acquire_permit": lambda: 0.0,
+                "record_success": lambda: None,
+                "record_throttle": lambda **kw: (False, 0.0),
+            })
+        self.assertEqual(res["status"], "not_found")
+        self.assertEqual(res.get("reason"), "redirect_to_homepage")
+
+        transport_empty = httpx.MockTransport(lambda req: httpx.Response(200, json={}))
+        with httpx.Client(transport=transport_empty) as client:
+            res2 = fetch_product_js("empty-slug", client=client, limiter={
+                "acquire_permit": lambda: 0.0,
+                "record_success": lambda: None,
+                "record_throttle": lambda **kw: (False, 0.0),
+            })
+        self.assertEqual(res2["status"], "not_found")
+        self.assertEqual(res2.get("reason"), "empty_payload")
+
+    def test_two_hour_interval_skip_and_true_lru_order(self) -> None:
+        now = 1_800_000_000.0
+        fresh_1h = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 60 * 60))
+        stale_3h = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 180 * 60))
+        stale_5h = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 300 * 60))
+
+        index_map = {
+            "fresh-1h": {"handle": "fresh-1h", "bulk_in_stock": True, "last_verified_at": fresh_1h},
+            "stale-3h": {"handle": "stale-3h", "bulk_in_stock": True, "last_verified_at": stale_3h},
+            "stale-5h": {"handle": "stale-5h", "bulk_in_stock": False, "last_verified_at": stale_5h},
+            "unverified": {"handle": "unverified", "bulk_in_stock": None, "last_verified_at": None},
+        }
+        due = select_due_products(index_map, check_interval_minutes=120.0, now_ts=now)
+        self.assertEqual([d["handle"] for d in due], ["unverified", "stale-5h", "stale-3h"])
+
+    def test_fast_price_sweep_preserves_stock_and_timestamp(self) -> None:
+        existing = normalize_product_from_json(
+            {
+                "id": 50,
+                "handle": "acrylic-bead",
+                "title": "Acrylic Bead",
+                "variants": [
+                    {"id": 1, "title": "1 Pc", "sku": "AB-1", "price": "20.00"},
+                    {"id": 2, "title": "Pack Of 10", "sku": "AB-10", "price": "180.00"},
+                ],
+            },
+            collections=["beads"],
+        )
+        existing["single_in_stock"] = True
+        existing["bulk_in_stock"] = False
+        existing["availability"] = "in_stock"
+        existing["last_verified_at"] = "2026-12-16T01:00:00Z"
+        existing["variants"][0]["in_stock"] = True
+        existing["variants"][1]["in_stock"] = False
+
+        raw_new = {
+            "id": 50,
+            "handle": "acrylic-bead",
+            "title": "Acrylic Bead",
+            "variants": [
+                {"id": 1, "title": "1 Pc", "sku": "AB-1", "price": "22.00"},
+                {"id": 2, "title": "Pack Of 10", "sku": "AB-10", "price": "165.00"},
+            ],
+        }
+        updated, evt, is_new = apply_price_sweep_product(raw_new, existing, base_url="https://www.justcraftit.in")
+        self.assertFalse(is_new)
+        self.assertIsNotNone(evt)
+        self.assertEqual(evt["reason"], "price_sweep")
+        self.assertEqual(updated["single_tier"]["price"], 22.0)
+        self.assertEqual(updated["bulk_tier"]["price"], 165.0)
+        self.assertTrue(updated["single_in_stock"])
+        self.assertFalse(updated["bulk_in_stock"])
+        self.assertEqual(updated["last_verified_at"], "2026-12-16T01:00:00Z")
+        self.assertEqual(updated["collections"], ["beads"])
 
 
 if __name__ == "__main__":

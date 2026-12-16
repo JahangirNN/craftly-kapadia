@@ -1,8 +1,9 @@
 """
 Tier 2 Stock Hydration & Delta Mutation Engine
-Polls /products/{handle}.js to hydrate Single & Bulk boolean availability and prices.
-Enforces strict selective timestamp stamping (never stamps last_verified_at on errors/blocks)
-and 3-strike 404 delist protection with price preservation.
+Polls /products/{handle}.js (without cache-busting query params per ADR 0027)
+to hydrate Single & Bulk boolean availability, per-variant changes, and prices.
+Detects redirect-to-homepage and empty-payload delists, enforces selective timestamp stamping,
+and enforces 3-strike 404 delist protection with price preservation.
 Pure functions only, zero classes.
 """
 import time
@@ -22,14 +23,38 @@ def fetch_product_js(
     client: httpx.Client,
     limiter: Optional[Dict[str, Any]] = None,
     base_url: str = DEFAULT_BASE_URL,
+    throttle_threshold: int = 5,
+    max_429_retries: int = 2,
 ) -> Dict[str, Any]:
-    """Poll /products/{handle}.js with polite rate limiting and challenge detection."""
+    """
+    Poll clean /products/{handle}.js URL (no ?_cb= cache busters, ADR 0027).
+    Detects homepage redirects and empty product payloads as delisted ('not_found').
+    """
     clean_handle = (handle or "").strip()
     if not clean_handle:
         return {"status": "error", "error": "Empty product handle"}
 
     url = f"{base_url.rstrip('/')}/products/{clean_handle}.js"
-    return fetch_json(url, client=client, limiter=limiter, store_name=STORE_NAME)
+    res = fetch_json(
+        url,
+        client=client,
+        limiter=limiter,
+        store_name=STORE_NAME,
+        throttle_threshold=throttle_threshold,
+        max_429_retries=max_429_retries,
+    )
+    if res.get("status") != "success":
+        return res
+
+    final_url = str(res.get("final_url") or "").lower().rstrip("/")
+    if final_url and ("/products/" not in final_url and not final_url.endswith(".js")):
+        return {"status": "not_found", "http_status": res.get("http_status", 200), "reason": "redirect_to_homepage"}
+
+    data = res.get("data")
+    if not isinstance(data, dict) or (not data.get("variants") and (not data.get("title") or not data.get("id"))):
+        return {"status": "not_found", "http_status": res.get("http_status", 200), "reason": "empty_payload"}
+
+    return res
 
 
 def _build_delta_event(
@@ -60,6 +85,8 @@ def _build_delta_event(
         "bulk_stock_changed": diff.get("bulk_stock_changed", False),
         "old_bulk_stock": diff.get("old_bulk_stock"),
         "new_bulk_stock": diff.get("new_bulk_stock"),
+        "changed_variants": diff.get("changed_variants", []),
+        "changed_variant_prices": diff.get("changed_variant_prices", []),
     }
 
 
@@ -73,7 +100,7 @@ def apply_delta_result(
     Invariants:
       - Only 'success' and 'not_found' stamp last_verified_at.
       - 'rate_limited', 'blocked', and 'error' leave product & last_verified_at untouched.
-      - 404 preserves old single_tier/bulk_tier prices and marks delisted after N strikes.
+      - 404/redirect preserves old single_tier/bulk_tier prices and marks delisted after N strikes.
     """
     status = fetch_result.get("status")
     handle = product.get("handle", "")
@@ -103,6 +130,10 @@ def apply_delta_result(
                 details_parts.append(
                     f"BulkStock {diff['old_bulk_stock']} -> {diff['new_bulk_stock']}"
                 )
+            if diff.get("changed_variants") and not (diff["single_stock_changed"] or diff["bulk_stock_changed"]):
+                details_parts.append(f"VariantsStockChanged={len(diff['changed_variants'])}")
+            if diff.get("changed_variant_prices") and not (diff["single_price_changed"] or diff["bulk_price_changed"]):
+                details_parts.append(f"VariantsPriceChanged={len(diff['changed_variant_prices'])}")
             if was_delisted and not details_parts:
                 details_parts.append("Restored from delisted")
             log_delta("UPDATE", handle, " | ".join(details_parts))
@@ -125,10 +156,18 @@ def apply_delta_result(
             updated["bulk_in_stock"] = False if updated.get("bulk_tier") else None
             updated["availability"] = "out_of_stock"
 
-            # Preserve existing variant prices while flipping stock to False
+            changed_variants = []
             new_variants = []
             for v in updated.get("variants") or []:
                 nv = dict(v)
+                if nv.get("in_stock") is True:
+                    changed_variants.append({
+                        "variant_id": nv.get("variant_id"),
+                        "sku": nv.get("sku", ""),
+                        "title": nv.get("title", ""),
+                        "old_in_stock": True,
+                        "new_in_stock": False,
+                    })
                 nv["in_stock"] = False
                 new_variants.append(nv)
             updated["variants"] = new_variants
@@ -151,8 +190,10 @@ def apply_delta_result(
                     "bulk_stock_changed": old_bulk_stock is True,
                     "old_bulk_stock": old_bulk_stock,
                     "new_bulk_stock": updated["bulk_in_stock"],
+                    "changed_variants": changed_variants,
+                    "changed_variant_prices": [],
                 }
-                log_warning(f"Product '{handle}' reached {strikes} 404 strikes -> marked delisted.")
+                log_warning(f"Product '{handle}' reached {strikes} 404/redirect strikes -> marked delisted.")
                 return updated, _build_delta_event(updated, diff, reason="delisted_404")
 
         return updated, None
