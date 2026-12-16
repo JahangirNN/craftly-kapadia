@@ -1,0 +1,2151 @@
+{
+  "store": "justcraftit",
+  "exported_at": "2026-12-16T07:26:19Z",
+  "total_products": 9731,
+  "bulk_in_stock_count": 5859,
+  "single_in_stock_count": 6636,
+  "verified_count": 5,
+  "total_collections": 428,
+  "collections": [
+    {
+      "handle": "Silicon Mould",
+      "title": "Silicon Mould",
+      "count": 2632
+    },
+    {
+      "handle": "Handmade Mould",
+      "title": "Handmade Mould",
+      "count": 255
+    },
+    {
+      "handle": "DRY PRESSED FLOWER",
+      "title": "DRY PRESSED FLOWER",
+      "count": 179
+    },
+    {
+      "handle": "RESIN ACC",
+      "title": "RESIN ACC",
+      "count": 162
+    },
+    {
+      "handle": "BEZELS",
+      "title": "BEZELS",
+      "count": 137
+    },
+    {
+      "handle": "WAX SEAL",
+      "title": "WAX SEAL",
+      "count": 123
+    },
+    {
+      "handle": "CHARMS",
+      "title": "CHARMS",
+      "count": 86
+    },
+    {
+      "handle": "ACRYLIC CUTOUT",
+      "title": "ACRYLIC CUTOUT",
+      "count": 75
+    },
+    {
+      "handle": "RESIN",
+      "title": "RESIN",
+      "count": 71
+    },
+    {
+      "handle": "PAINTING ACC",
+      "title": "PAINTING ACC",
+      "count": 66
+    },
+    {
+      "handle": "BEADS",
+      "title": "BEADS",
+      "count": 59
+    },
+    {
+      "handle": "PEARL POWDER",
+      "title": "PEARL POWDER",
+      "count": 57
+    },
+    {
+      "handle": "FIREPIT",
+      "title": "FIREPIT",
+      "count": 54
+    },
+    {
+      "handle": "PAINTING BRUSH",
+      "title": "PAINTING BRUSH",
+      "count": 48
+    },
+    {
+      "handle": "GRASS",
+      "title": "GRASS",
+      "count": 47
+    },
+    {
+      "handle": "RESIN TOOLS",
+      "title": "RESIN TOOLS",
+      "count": 47
+    },
+    {
+      "handle": "Candle Fragrance",
+      "title": "Candle Fragrance",
+      "count": 46
+    },
+    {
+      "handle": "MINIATURE",
+      "title": "MINIATURE",
+      "count": 44
+    },
+    {
+      "handle": "OPAQUE RESIN PIGMENT",
+      "title": "OPAQUE RESIN PIGMENT",
+      "count": 43
+    },
+    {
+      "handle": "GLITTERS",
+      "title": "GLITTERS",
+      "count": 40
+    },
+    {
+      "handle": "JEWELLERY CHARMS",
+      "title": "JEWELLERY CHARMS",
+      "count": 40
+    },
+    {
+      "handle": "JEWELLERY MATERIAL",
+      "title": "JEWELLERY MATERIAL",
+      "count": 35
+    },
+    {
+      "handle": "WAX SEAL SET",
+      "title": "WAX SEAL SET",
+      "count": 35
+    },
+    {
+      "handle": "STICKER",
+      "title": "STICKER",
+      "count": 33
+    },
+    {
+      "handle": "STICKER ROLL",
+      "title": "STICKER ROLL",
+      "count": 33
+    },
+    {
+      "handle": "MICA POWDER",
+      "title": "MICA POWDER",
+      "count": 32
+    },
+    {
+      "handle": "NATURAL FLOWER",
+      "title": "NATURAL FLOWER",
+      "count": 32
+    },
+    {
+      "handle": "SILICON MOULD",
+      "title": "SILICON MOULD",
+      "count": 31
+    },
+    {
+      "handle": "Craft Paper",
+      "title": "Craft Paper",
+      "count": 30
+    },
+    {
+      "handle": "STICKER SHEET",
+      "title": "STICKER SHEET",
+      "count": 30
+    },
+    {
+      "handle": "PIGMENT",
+      "title": "PIGMENT",
+      "count": 29
+    },
+    {
+      "handle": "NATURAL SHELL",
+      "title": "NATURAL SHELL",
+      "count": 28
+    },
+    {
+      "handle": "Jewellery Pendant",
+      "title": "Jewellery Pendant",
+      "count": 24
+    },
+    {
+      "handle": "UV RESIN",
+      "title": "UV RESIN",
+      "count": 23
+    },
+    {
+      "handle": "PENDANT",
+      "title": "PENDANT",
+      "count": 22
+    },
+    {
+      "handle": "WASHI TAPE",
+      "title": "WASHI TAPE",
+      "count": 22
+    },
+    {
+      "handle": "JEWELLERY FRAME",
+      "title": "JEWELLERY FRAME",
+      "count": 20
+    },
+    {
+      "handle": "NATURAL STONE",
+      "title": "NATURAL STONE",
+      "count": 20
+    },
+    {
+      "handle": "BAZELS",
+      "title": "BAZELS",
+      "count": 18
+    },
+    {
+      "handle": "Candle",
+      "title": "Candle",
+      "count": 18
+    },
+    {
+      "handle": "DORI/ROPE/LACE",
+      "title": "DORI/ROPE/LACE",
+      "count": 18
+    },
+    {
+      "handle": "GRANULES",
+      "title": "GRANULES",
+      "count": 16
+    },
+    {
+      "handle": "POTTERY TOOL",
+      "title": "POTTERY TOOL",
+      "count": 16
+    },
+    {
+      "handle": "TOOLS",
+      "title": "TOOLS",
+      "count": 16
+    },
+    {
+      "handle": "WOODEN STICKS",
+      "title": "WOODEN STICKS",
+      "count": 16
+    },
+    {
+      "handle": "MAGNETS",
+      "title": "MAGNETS",
+      "count": 13
+    },
+    {
+      "handle": "RING BEZELS",
+      "title": "RING BEZELS",
+      "count": 13
+    },
+    {
+      "handle": "CCP",
+      "title": "CCP",
+      "count": 12
+    },
+    {
+      "handle": "CONCRECAST PIGMENT",
+      "title": "CONCRECAST PIGMENT",
+      "count": 11
+    },
+    {
+      "handle": "RESIN CRYSTAL POWDER",
+      "title": "RESIN CRYSTAL POWDER",
+      "count": 10
+    },
+    {
+      "handle": "RESIN PIGMENTS",
+      "title": "RESIN PIGMENTS",
+      "count": 10
+    },
+    {
+      "handle": "CAKE STAND",
+      "title": "CAKE STAND",
+      "count": 9
+    },
+    {
+      "handle": "CROCHET HOOKS",
+      "title": "CROCHET HOOKS",
+      "count": 9
+    },
+    {
+      "handle": "GLITTER & CHUNKS",
+      "title": "GLITTER & CHUNKS",
+      "count": 9
+    },
+    {
+      "handle": "JUTE DORE",
+      "title": "JUTE DORE",
+      "count": 9
+    },
+    {
+      "handle": "PLASTIC STAND",
+      "title": "PLASTIC STAND",
+      "count": 9
+    },
+    {
+      "handle": "THREAD TASSEL",
+      "title": "THREAD TASSEL",
+      "count": 9
+    },
+    {
+      "handle": "TRANSLUCENT RESIN PIGMENT",
+      "title": "TRANSLUCENT RESIN PIGMENT",
+      "count": 9
+    },
+    {
+      "handle": "PEARL PASTE PIGMENT",
+      "title": "PEARL PASTE PIGMENT",
+      "count": 8
+    },
+    {
+      "handle": "COLOURS",
+      "title": "COLOURS",
+      "count": 7
+    },
+    {
+      "handle": "CORK ACC.",
+      "title": "CORK ACC.",
+      "count": 7
+    },
+    {
+      "handle": "KEYCHAIN RING",
+      "title": "KEYCHAIN RING",
+      "count": 7
+    },
+    {
+      "handle": "METALLIC POWDER",
+      "title": "METALLIC POWDER",
+      "count": 6
+    },
+    {
+      "handle": "CRAFT TOOLS",
+      "title": "CRAFT TOOLS",
+      "count": 5
+    },
+    {
+      "handle": "ERASER",
+      "title": "ERASER",
+      "count": 5
+    },
+    {
+      "handle": "GLASS BOTTLE",
+      "title": "GLASS BOTTLE",
+      "count": 5
+    },
+    {
+      "handle": "JUTE POTLY",
+      "title": "JUTE POTLY",
+      "count": 5
+    },
+    {
+      "handle": "OM116",
+      "title": "OM116",
+      "count": 5
+    },
+    {
+      "handle": "TERRA ART",
+      "title": "TERRA ART",
+      "count": 5
+    },
+    {
+      "handle": "CRAFT KNIFE",
+      "title": "CRAFT KNIFE",
+      "count": 4
+    },
+    {
+      "handle": "CUTTING MAT",
+      "title": "CUTTING MAT",
+      "count": 4
+    },
+    {
+      "handle": "MARKER PEN",
+      "title": "MARKER PEN",
+      "count": 4
+    },
+    {
+      "handle": "RESIN HARDNER",
+      "title": "RESIN HARDNER",
+      "count": 4
+    },
+    {
+      "handle": "RESIN LIQUID",
+      "title": "RESIN LIQUID",
+      "count": 4
+    },
+    {
+      "handle": "SILICA GEL",
+      "title": "SILICA GEL",
+      "count": 4
+    },
+    {
+      "handle": "EMBOSSING TOOLS",
+      "title": "EMBOSSING TOOLS",
+      "count": 3
+    },
+    {
+      "handle": "IVY TAPE",
+      "title": "IVY TAPE",
+      "count": 3
+    },
+    {
+      "handle": "MODELING TOOLS",
+      "title": "MODELING TOOLS",
+      "count": 3
+    },
+    {
+      "handle": "CLOCK MOVMENTS",
+      "title": "CLOCK MOVMENTS",
+      "count": 2
+    },
+    {
+      "handle": "FOIL SHEET",
+      "title": "FOIL SHEET",
+      "count": 2
+    },
+    {
+      "handle": "GLOW IN DARK",
+      "title": "GLOW IN DARK",
+      "count": 2
+    },
+    {
+      "handle": "GLUE",
+      "title": "GLUE",
+      "count": 2
+    },
+    {
+      "handle": "MARKER",
+      "title": "MARKER",
+      "count": 2
+    },
+    {
+      "handle": "MASK",
+      "title": "MASK",
+      "count": 2
+    },
+    {
+      "handle": "MDF",
+      "title": "MDF",
+      "count": 2
+    },
+    {
+      "handle": "SILICON BRUSH",
+      "title": "SILICON BRUSH",
+      "count": 2
+    },
+    {
+      "handle": "11 IN 1 CONCRECAST PIGMENT",
+      "title": "11 IN 1 CONCRECAST PIGMENT",
+      "count": 1
+    },
+    {
+      "handle": "BOTTLE",
+      "title": "BOTTLE",
+      "count": 1
+    },
+    {
+      "handle": "CASTING KIT",
+      "title": "CASTING KIT",
+      "count": 1
+    },
+    {
+      "handle": "COMIC PEN",
+      "title": "COMIC PEN",
+      "count": 1
+    },
+    {
+      "handle": "GLASS GRANULES",
+      "title": "GLASS GRANULES",
+      "count": 1
+    },
+    {
+      "handle": "HOBBY KNIFES",
+      "title": "HOBBY KNIFES",
+      "count": 1
+    },
+    {
+      "handle": "METAL CLAY EXTRUDER",
+      "title": "METAL CLAY EXTRUDER",
+      "count": 1
+    },
+    {
+      "handle": "PALETTE KNIFE",
+      "title": "PALETTE KNIFE",
+      "count": 1
+    },
+    {
+      "handle": "PALLATE KNIFE",
+      "title": "PALLATE KNIFE",
+      "count": 1
+    },
+    {
+      "handle": "PAPER STOMP",
+      "title": "PAPER STOMP",
+      "count": 1
+    },
+    {
+      "handle": "PLASTIC EASEL",
+      "title": "PLASTIC EASEL",
+      "count": 1
+    },
+    {
+      "handle": "STENCIL BRUSH",
+      "title": "STENCIL BRUSH",
+      "count": 1
+    },
+    {
+      "handle": "1-1-epoxy-resin",
+      "title": "1:1 Epoxy Resin",
+      "count": 0
+    },
+    {
+      "handle": "2-1-epoxy-resin",
+      "title": "2:1 Epoxy Resin",
+      "count": 0
+    },
+    {
+      "handle": "3-1-epoxy-resin",
+      "title": "3:1 Epoxy Resin",
+      "count": 0
+    },
+    {
+      "handle": "3d-alcohol-ink",
+      "title": "3D Alcohol Ink",
+      "count": 0
+    },
+    {
+      "handle": "3d-dry-flower-grass",
+      "title": "3D Dry Flower/Grass",
+      "count": 0
+    },
+    {
+      "handle": "3d-moulds",
+      "title": "3D Moulds",
+      "count": 0
+    },
+    {
+      "handle": "a4-sticker-sheet",
+      "title": "A4 Sticker Sheet",
+      "count": 0
+    },
+    {
+      "handle": "a5-sticker-sheet",
+      "title": "A5 Sticker Sheet",
+      "count": 0
+    },
+    {
+      "handle": "a6-emboss-sticker",
+      "title": "A6 Emboss Sticker",
+      "count": 0
+    },
+    {
+      "handle": "acrylic-cutouts",
+      "title": "Acrylic Cutouts",
+      "count": 0
+    },
+    {
+      "handle": "alcohol-ink",
+      "title": "Alcohol Ink",
+      "count": 0
+    },
+    {
+      "handle": "alcohol-ink-art",
+      "title": "Alcohol Ink Art",
+      "count": 0
+    },
+    {
+      "handle": "alcoholic-inks",
+      "title": "Alcoholic Inks",
+      "count": 0
+    },
+    {
+      "handle": "all-kits",
+      "title": "All Kits",
+      "count": 0
+    },
+    {
+      "handle": "all-other-miniature",
+      "title": "All Miniature",
+      "count": 0
+    },
+    {
+      "handle": "all-moulds",
+      "title": "All Moulds",
+      "count": 0
+    },
+    {
+      "handle": "all-other-miniature-1",
+      "title": "All Other Miniature",
+      "count": 0
+    },
+    {
+      "handle": "all-products",
+      "title": "All Products",
+      "count": 0
+    },
+    {
+      "handle": "allwin",
+      "title": "Allwin",
+      "count": 0
+    },
+    {
+      "handle": "alphabet-wording-moulds",
+      "title": "Alphabet & Wording Moulds",
+      "count": 0
+    },
+    {
+      "handle": "animal-miniatures",
+      "title": "Animal Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "animals-related-moulds",
+      "title": "Animals Related Moulds",
+      "count": 0
+    },
+    {
+      "handle": "art-brushes",
+      "title": "Art Brushes",
+      "count": 0
+    },
+    {
+      "handle": "art-mediums",
+      "title": "Art Mediums",
+      "count": 0
+    },
+    {
+      "handle": "art-supplies",
+      "title": "Art Supplies",
+      "count": 0
+    },
+    {
+      "handle": "art-tools",
+      "title": "Art Tools",
+      "count": 0
+    },
+    {
+      "handle": "artificial-flowers",
+      "title": "Artificial flowers",
+      "count": 0
+    },
+    {
+      "handle": "artificial-pampa-grass",
+      "title": "Artificial Pampa Grass",
+      "count": 0
+    },
+    {
+      "handle": "ash-tray-moulds",
+      "title": "Ash Tray Moulds",
+      "count": 0
+    },
+    {
+      "handle": "basic-jewellery-findings",
+      "title": "Basic Jewellery Findings",
+      "count": 0
+    },
+    {
+      "handle": "beads-caps",
+      "title": "Beads & Caps",
+      "count": 0
+    },
+    {
+      "handle": "best-sellers",
+      "title": "Best Sellers",
+      "count": 0
+    },
+    {
+      "handle": "bezels",
+      "title": "Bezels",
+      "count": 0
+    },
+    {
+      "handle": "bezels-pendent-base",
+      "title": "Bezels & Pendent Base",
+      "count": 0
+    },
+    {
+      "handle": "bird-miniatures",
+      "title": "Bird Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "bookmark-bezels",
+      "title": "Bookmark Bezels",
+      "count": 0
+    },
+    {
+      "handle": "bottle-miniatures",
+      "title": "Bottle Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "bouquet-paper",
+      "title": "Bouquet Paper",
+      "count": 0
+    },
+    {
+      "handle": "bouquet-wrapping-paper-nets",
+      "title": "Bouquet Wrapping Paper & Nets",
+      "count": 0
+    },
+    {
+      "handle": "bracelet-chains-base",
+      "title": "Bracelet Chains & Base",
+      "count": 0
+    },
+    {
+      "handle": "bridge-miniatures",
+      "title": "Bridge Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "cake-stand-moulds-fittings",
+      "title": "Cake Stand Moulds & Fittings",
+      "count": 0
+    },
+    {
+      "handle": "calligraphy",
+      "title": "Calligraphy",
+      "count": 0
+    },
+    {
+      "handle": "calligraphy-art",
+      "title": "Calligraphy Art",
+      "count": 0
+    },
+    {
+      "handle": "candle-soap-making-materials",
+      "title": "Candle & soap Making Materials",
+      "count": 0
+    },
+    {
+      "handle": "candle-soap-pigments",
+      "title": "Candle & Soap Pigments",
+      "count": 0
+    },
+    {
+      "handle": "candle-colour",
+      "title": "Candle Colour",
+      "count": 0
+    },
+    {
+      "handle": "candle-dried-flowers",
+      "title": "Candle Dried Flowers",
+      "count": 0
+    },
+    {
+      "handle": "candle-equipmentss",
+      "title": "Candle Equipments's",
+      "count": 0
+    },
+    {
+      "handle": "candle-making",
+      "title": "Candle Making",
+      "count": 0
+    },
+    {
+      "handle": "candle-moulds",
+      "title": "Candle Moulds",
+      "count": 0
+    },
+    {
+      "handle": "candle-oil-fragrance",
+      "title": "Candle Oil & Fragrance",
+      "count": 0
+    },
+    {
+      "handle": "candle-raw-material",
+      "title": "Candle Raw Material",
+      "count": 0
+    },
+    {
+      "handle": "candle-wax",
+      "title": "Candle Wax",
+      "count": 0
+    },
+    {
+      "handle": "candle-wicks",
+      "title": "Candle Wicks",
+      "count": 0
+    },
+    {
+      "handle": "candle-wooden-bowls",
+      "title": "Candle Wooden Bowls",
+      "count": 0
+    },
+    {
+      "handle": "canvas-boards-pads",
+      "title": "Canvas Boards & Pads",
+      "count": 0
+    },
+    {
+      "handle": "chains",
+      "title": "Chains",
+      "count": 0
+    },
+    {
+      "handle": "chains-necklace-rope",
+      "title": "Chains & Necklace Rope",
+      "count": 0
+    },
+    {
+      "handle": "chameleon-powder",
+      "title": "Chameleon Powder",
+      "count": 0
+    },
+    {
+      "handle": "chamoleon-powder",
+      "title": "Chamoleon Powder",
+      "count": 0
+    },
+    {
+      "handle": "china-foils",
+      "title": "China Foils",
+      "count": 0
+    },
+    {
+      "handle": "chocolate-moulds",
+      "title": "Chocolate Moulds",
+      "count": 0
+    },
+    {
+      "handle": "christmas",
+      "title": "Christmas",
+      "count": 0
+    },
+    {
+      "handle": "christmas-moulds",
+      "title": "Christmas Moulds",
+      "count": 0
+    },
+    {
+      "handle": "clock-accessories",
+      "title": "Clock Accessories",
+      "count": 0
+    },
+    {
+      "handle": "clock-machine",
+      "title": "Clock Machine",
+      "count": 0
+    },
+    {
+      "handle": "clock-moulds",
+      "title": "Clock Moulds",
+      "count": 0
+    },
+    {
+      "handle": "clock-needles",
+      "title": "Clock Needles",
+      "count": 0
+    },
+    {
+      "handle": "cluster-moulds",
+      "title": "Cluster Moulds",
+      "count": 0
+    },
+    {
+      "handle": "coaster-tray-handle-moulds",
+      "title": "Coaster, Tray & Handle Moulds",
+      "count": 0
+    },
+    {
+      "handle": "collection",
+      "title": "Collection",
+      "count": 0
+    },
+    {
+      "handle": "coloured-uv-resin",
+      "title": "Coloured Uv Resin",
+      "count": 0
+    },
+    {
+      "handle": "concrete-art",
+      "title": "Concrete Art",
+      "count": 0
+    },
+    {
+      "handle": "concrete-art-kit",
+      "title": "Concrete Art Kit",
+      "count": 0
+    },
+    {
+      "handle": "concrete-art-material",
+      "title": "Concrete Art Material",
+      "count": 0
+    },
+    {
+      "handle": "concrete-art-mould",
+      "title": "Concrete Art Mould",
+      "count": 0
+    },
+    {
+      "handle": "concrete-art-powder",
+      "title": "Concrete Art Powder",
+      "count": 0
+    },
+    {
+      "handle": "concrete-pigments",
+      "title": "Concrete Pigments",
+      "count": 0
+    },
+    {
+      "handle": "cosmetic-moulds",
+      "title": "Cosmetic Moulds",
+      "count": 0
+    },
+    {
+      "handle": "craft-essential-tools",
+      "title": "Craft Essential Tools",
+      "count": 0
+    },
+    {
+      "handle": "craft-magnets",
+      "title": "Craft Magnets",
+      "count": 0
+    },
+    {
+      "handle": "craft-sand",
+      "title": "Craft Sand",
+      "count": 0
+    },
+    {
+      "handle": "craft-sheets",
+      "title": "Craft Sheets",
+      "count": 0
+    },
+    {
+      "handle": "craft-sticks",
+      "title": "Craft Sticks",
+      "count": 0
+    },
+    {
+      "handle": "craft-tools-for-resin-art",
+      "title": "Craft Tools For Resin Art",
+      "count": 0
+    },
+    {
+      "handle": "crafteria",
+      "title": "Crafteria",
+      "count": 0
+    },
+    {
+      "handle": "crafts-hobbies",
+      "title": "Crafts & Hobbies",
+      "count": 0
+    },
+    {
+      "handle": "crochet-hook",
+      "title": "Crochet Hook",
+      "count": 0
+    },
+    {
+      "handle": "crushed-foil",
+      "title": "Crushed Foil",
+      "count": 0
+    },
+    {
+      "handle": "crystal-granules",
+      "title": "Crystal Granules",
+      "count": 0
+    },
+    {
+      "handle": "crystal-powder",
+      "title": "Crystal Powder",
+      "count": 0
+    },
+    {
+      "handle": "crystal-stones",
+      "title": "Crystal Stones",
+      "count": 0
+    },
+    {
+      "handle": "decoration-packing-materials",
+      "title": "Decoration & Packing Materials",
+      "count": 0
+    },
+    {
+      "handle": "decorative-lights",
+      "title": "Decorative Lights",
+      "count": 0
+    },
+    {
+      "handle": "decorative-stickers",
+      "title": "Decorative Stickers",
+      "count": 0
+    },
+    {
+      "handle": "decorative-stone",
+      "title": "Decorative Stone",
+      "count": 0
+    },
+    {
+      "handle": "decoupage-art",
+      "title": "Decoupage Art",
+      "count": 0
+    },
+    {
+      "handle": "deep-casting-moulds",
+      "title": "Deep Casting Moulds",
+      "count": 0
+    },
+    {
+      "handle": "diamond-powder",
+      "title": "Diamond Powder",
+      "count": 0
+    },
+    {
+      "handle": "discontinue",
+      "title": "Discontinue",
+      "count": 0
+    },
+    {
+      "handle": "diwali",
+      "title": "Diwali",
+      "count": 0
+    },
+    {
+      "handle": "diwali-collection",
+      "title": "Diwali Collection",
+      "count": 0
+    },
+    {
+      "handle": "diy-kits",
+      "title": "DIY Kits",
+      "count": 0
+    },
+    {
+      "handle": "doll-miniatures",
+      "title": "Doll Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "drawing-sketching",
+      "title": "Drawing & Sketching",
+      "count": 0
+    },
+    {
+      "handle": "duplex-paper",
+      "title": "Duplex Paper",
+      "count": 0
+    },
+    {
+      "handle": "earrings",
+      "title": "Earrings",
+      "count": 0
+    },
+    {
+      "handle": "easels",
+      "title": "Easels",
+      "count": 0
+    },
+    {
+      "handle": "easels-display-stand",
+      "title": "Easels & Display Stand",
+      "count": 0
+    },
+    {
+      "handle": "easter",
+      "title": "Easter",
+      "count": 0
+    },
+    {
+      "handle": "emboss-sticker-sheet",
+      "title": "Emboss Sticker Sheet",
+      "count": 0
+    },
+    {
+      "handle": "embroidery-thread-hoop",
+      "title": "Embroidery Thread & Hoop",
+      "count": 0
+    },
+    {
+      "handle": "epoxy-resin",
+      "title": "Epoxy Resin",
+      "count": 0
+    },
+    {
+      "handle": "epoxy-resin-colorant-pigment",
+      "title": "Epoxy Resin Colorant Pigment",
+      "count": 0
+    },
+    {
+      "handle": "extra-essentials",
+      "title": "Extra Essentials",
+      "count": 0
+    },
+    {
+      "handle": "firepit-glass",
+      "title": "Firepit Glass",
+      "count": 0
+    },
+    {
+      "handle": "flakes",
+      "title": "Flakes",
+      "count": 0
+    },
+    {
+      "handle": "floral-stems-stem-wires",
+      "title": "Floral Stems & Stem Wires",
+      "count": 0
+    },
+    {
+      "handle": "floral-tapes",
+      "title": "Floral Tapes",
+      "count": 0
+    },
+    {
+      "handle": "flower-bags",
+      "title": "Flower Bags",
+      "count": 0
+    },
+    {
+      "handle": "flower-bouquet-net",
+      "title": "Flower Bouquet Net",
+      "count": 0
+    },
+    {
+      "handle": "flower-cards",
+      "title": "Flower Cards",
+      "count": 0
+    },
+    {
+      "handle": "flower-making-papers",
+      "title": "Flower Making Papers",
+      "count": 0
+    },
+    {
+      "handle": "flower-making-raw-material",
+      "title": "Flower Making Raw Material",
+      "count": 0
+    },
+    {
+      "handle": "flower-making-tools-essentials",
+      "title": "Flower Making Tools & Essentials",
+      "count": 0
+    },
+    {
+      "handle": "flower-moulds",
+      "title": "Flower Moulds",
+      "count": 0
+    },
+    {
+      "handle": "flower-pollens-stamens",
+      "title": "Flower Pollens & Stamens",
+      "count": 0
+    },
+    {
+      "handle": "flowers",
+      "title": "Flowers",
+      "count": 0
+    },
+    {
+      "handle": "foil-flakes",
+      "title": "Foil & Flakes",
+      "count": 0
+    },
+    {
+      "handle": "foils",
+      "title": "Foils",
+      "count": 0
+    },
+    {
+      "handle": "furniture-miniatures",
+      "title": "Furniture Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "games-moulds",
+      "title": "Games Moulds",
+      "count": 0
+    },
+    {
+      "handle": "garden-miniatures",
+      "title": "Garden Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "glass-chips",
+      "title": "Glass Chips",
+      "count": 0
+    },
+    {
+      "handle": "glass-ep-stone",
+      "title": "Glass EP Stone",
+      "count": 0
+    },
+    {
+      "handle": "glass-granules",
+      "title": "Glass Granules",
+      "count": 0
+    },
+    {
+      "handle": "glitter-chunks",
+      "title": "Glitter & Chunks",
+      "count": 0
+    },
+    {
+      "handle": "glitter-pipe-cleaner",
+      "title": "Glitter Pipe Cleaner",
+      "count": 0
+    },
+    {
+      "handle": "glow-in-dark-powder",
+      "title": "Glow In Dark Powder",
+      "count": 0
+    },
+    {
+      "handle": "googly-eyes",
+      "title": "Googly Eyes",
+      "count": 0
+    },
+    {
+      "handle": "granules-chips",
+      "title": "Granules & Chips",
+      "count": 0
+    },
+    {
+      "handle": "hair-clip-broach-pin-accessories",
+      "title": "Hair Clip & Broach Pin Accessories",
+      "count": 0
+    },
+    {
+      "handle": "halloween",
+      "title": "Halloween",
+      "count": 0
+    },
+    {
+      "handle": "hand-casting-art",
+      "title": "Hand Casting Art",
+      "count": 0
+    },
+    {
+      "handle": "hand-casting-kits",
+      "title": "Hand Casting Kits",
+      "count": 0
+    },
+    {
+      "handle": "handmade-moulds",
+      "title": "Handmade Moulds",
+      "count": 0
+    },
+    {
+      "handle": "highly-concentrated-pigment",
+      "title": "Highly Concentrated Pigment",
+      "count": 0
+    },
+    {
+      "handle": "holi",
+      "title": "Holi",
+      "count": 0
+    },
+    {
+      "handle": "house-miniatures",
+      "title": "House Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "human-couple-miniatures",
+      "title": "Human & Couple Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "insert-sheet-transparent-sheet",
+      "title": "Insert Sheet (Transparent Sheet)",
+      "count": 0
+    },
+    {
+      "handle": "insert-sheet-emboss-sticker-sheets",
+      "title": "Insert Sheet / Emboss Sticker Sheets",
+      "count": 0
+    },
+    {
+      "handle": "invontery",
+      "title": "Invontery",
+      "count": 0
+    },
+    {
+      "handle": "invontery-0",
+      "title": "Invontery 0",
+      "count": 0
+    },
+    {
+      "handle": "jewellery-keychain-material",
+      "title": "Jewellery & Keychain Material",
+      "count": 0
+    },
+    {
+      "handle": "jewellery-keychain-moulds",
+      "title": "Jewellery & Keychain Moulds",
+      "count": 0
+    },
+    {
+      "handle": "jewellery-making-art",
+      "title": "Jewellery Making Art",
+      "count": 0
+    },
+    {
+      "handle": "just-craft-it",
+      "title": "Just Craft It",
+      "count": 0
+    },
+    {
+      "handle": "jute-potli",
+      "title": "Jute Potli",
+      "count": 0
+    },
+    {
+      "handle": "keep-smiling",
+      "title": "Keep Smiling",
+      "count": 0
+    },
+    {
+      "handle": "keychain-lobster-materials",
+      "title": "Keychain & Lobster Materials",
+      "count": 0
+    },
+    {
+      "handle": "keychains-lobsters",
+      "title": "Keychains & Lobsters",
+      "count": 0
+    },
+    {
+      "handle": "kids-crafts",
+      "title": "Kids Crafts",
+      "count": 0
+    },
+    {
+      "handle": "knifes-cutters",
+      "title": "Knifes & Cutters",
+      "count": 0
+    },
+    {
+      "handle": "knitting-crochet-art",
+      "title": "Knitting & Crochet Art",
+      "count": 0
+    },
+    {
+      "handle": "knitting-art",
+      "title": "Knitting Art",
+      "count": 0
+    },
+    {
+      "handle": "knitting-yarn",
+      "title": "Knitting Yarn",
+      "count": 0
+    },
+    {
+      "handle": "laces-ropes",
+      "title": "Laces & Ropes",
+      "count": 0
+    },
+    {
+      "handle": "lippan-art",
+      "title": "Lippan Art",
+      "count": 0
+    },
+    {
+      "handle": "liquid-pigments",
+      "title": "Liquid Pigments",
+      "count": 0
+    },
+    {
+      "handle": "love-heart-designs-moulds",
+      "title": "Love & Heart Designs Moulds",
+      "count": 0
+    },
+    {
+      "handle": "machine-and-tools-essentials",
+      "title": "Machine And Tools Essentials",
+      "count": 0
+    },
+    {
+      "handle": "macrame-art",
+      "title": "Macrame Art",
+      "count": 0
+    },
+    {
+      "handle": "madhubani-art",
+      "title": "Madhubani Art",
+      "count": 0
+    },
+    {
+      "handle": "mandala-art",
+      "title": "Mandala Art",
+      "count": 0
+    },
+    {
+      "handle": "markers-brush-pens",
+      "title": "Markers & Brush pens",
+      "count": 0
+    },
+    {
+      "handle": "marvy-uchida",
+      "title": "Marvy Uchida",
+      "count": 0
+    },
+    {
+      "handle": "mdf-acrylic-bases",
+      "title": "MDF & Acrylic Bases",
+      "count": 0
+    },
+    {
+      "handle": "mdf-wooden-bases",
+      "title": "MDF & Wooden Bases",
+      "count": 0
+    },
+    {
+      "handle": "metal-stands",
+      "title": "Metal Stands",
+      "count": 0
+    },
+    {
+      "handle": "metallic-alcohol-ink",
+      "title": "Metallic Alcohol Ink",
+      "count": 0
+    },
+    {
+      "handle": "metallic-alcoholic-ink",
+      "title": "Metallic Alcoholic Ink",
+      "count": 0
+    },
+    {
+      "handle": "metallic-pigments",
+      "title": "Metallic Pigments",
+      "count": 0
+    },
+    {
+      "handle": "metallic-powder",
+      "title": "Metallic Powder",
+      "count": 0
+    },
+    {
+      "handle": "miniature",
+      "title": "Miniature",
+      "count": 0
+    },
+    {
+      "handle": "mix-colour-pipe-cleaners-6-7mm-approx",
+      "title": "Mix Colour Pipe Cleaners (6-7MM Approx.)",
+      "count": 0
+    },
+    {
+      "handle": "mix-granules",
+      "title": "Mix Granules",
+      "count": 0
+    },
+    {
+      "handle": "mixed-media",
+      "title": "Mixed Media",
+      "count": 0
+    },
+    {
+      "handle": "mixing-measuring-essentials",
+      "title": "Mixing & Measuring Essentials",
+      "count": 0
+    },
+    {
+      "handle": "modelling-sculpting",
+      "title": "Modelling & Sculpting",
+      "count": 0
+    },
+    {
+      "handle": "mountain-miniatures",
+      "title": "Mountain Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "nail-art",
+      "title": "Nail Art",
+      "count": 0
+    },
+    {
+      "handle": "nail-art-materials",
+      "title": "Nail Art Materials",
+      "count": 0
+    },
+    {
+      "handle": "name-plate-moulds",
+      "title": "Name Plate Moulds",
+      "count": 0
+    },
+    {
+      "handle": "nara",
+      "title": "Nara",
+      "count": 0
+    },
+    {
+      "handle": "natural-stone-granules",
+      "title": "Natural Stone Granules",
+      "count": 0
+    },
+    {
+      "handle": "navratri",
+      "title": "Navratri",
+      "count": 0
+    },
+    {
+      "handle": "needle-embroidery-art",
+      "title": "Needle & Embroidery Art",
+      "count": 0
+    },
+    {
+      "handle": "needle-art",
+      "title": "Needle Art",
+      "count": 0
+    },
+    {
+      "handle": "neon-alcoholic-ink",
+      "title": "Neon alcoholic Ink",
+      "count": 0
+    },
+    {
+      "handle": "new-arrivals",
+      "title": "New Arrivals",
+      "count": 0
+    },
+    {
+      "handle": "new-year",
+      "title": "New Year",
+      "count": 0
+    },
+    {
+      "handle": "ocean-beach-river-theme",
+      "title": "Ocean, Beach & River Theme",
+      "count": 0
+    },
+    {
+      "handle": "ocean-beach-river-theme-miniature",
+      "title": "Ocean, Beach & River Theme Miniature",
+      "count": 0
+    },
+    {
+      "handle": "on-sale",
+      "title": "On Sale 👍",
+      "count": 0
+    },
+    {
+      "handle": "opaque-pigments",
+      "title": "Opaque Pigments",
+      "count": 0
+    },
+    {
+      "handle": "other-clock-accessories",
+      "title": "Other Clock Accessories",
+      "count": 0
+    },
+    {
+      "handle": "other-fancy-moulds",
+      "title": "Other Fancy Moulds",
+      "count": 0
+    },
+    {
+      "handle": "other-needle-art-materials",
+      "title": "Other Needle Art Materials",
+      "count": 0
+    },
+    {
+      "handle": "other-resin-art-products",
+      "title": "Other Resin Art Products",
+      "count": 0
+    },
+    {
+      "handle": "other-sticker-sheet",
+      "title": "Other Sticker Sheet",
+      "count": 0
+    },
+    {
+      "handle": "paints",
+      "title": "Paints",
+      "count": 0
+    },
+    {
+      "handle": "paints-mediums",
+      "title": "Paints & mediums",
+      "count": 0
+    },
+    {
+      "handle": "paper-cardstocks",
+      "title": "Paper & Cardstocks",
+      "count": 0
+    },
+    {
+      "handle": "paper-crafting",
+      "title": "Paper Crafting",
+      "count": 0
+    },
+    {
+      "handle": "paper-cutters",
+      "title": "Paper Cutters",
+      "count": 0
+    },
+    {
+      "handle": "paper-packs",
+      "title": "Paper Packs",
+      "count": 0
+    },
+    {
+      "handle": "paper-weight-knob-moulds",
+      "title": "Paper Weight & Knob Moulds",
+      "count": 0
+    },
+    {
+      "handle": "paste-pigments",
+      "title": "Paste Pigments",
+      "count": 0
+    },
+    {
+      "handle": "pearl-mica-powder",
+      "title": "Pearl & Mica Powder",
+      "count": 0
+    },
+    {
+      "handle": "pearl-paste-pigments",
+      "title": "Pearl Paste Pigments",
+      "count": 0
+    },
+    {
+      "handle": "pearl-pigments",
+      "title": "Pearl Pigments",
+      "count": 0
+    },
+    {
+      "handle": "pendent-base-1",
+      "title": "Pendent Base",
+      "count": 0
+    },
+    {
+      "handle": "pendents-charms",
+      "title": "Pendents & Charms",
+      "count": 0
+    },
+    {
+      "handle": "pending-collection",
+      "title": "Pending collection",
+      "count": 0
+    },
+    {
+      "handle": "photo-frame-display-stand-moulds",
+      "title": "Photo Frame Display Stand Moulds",
+      "count": 0
+    },
+    {
+      "handle": "pichwai-art",
+      "title": "Pichwai Art",
+      "count": 0
+    },
+    {
+      "handle": "pidilite",
+      "title": "Pidilite",
+      "count": 0
+    },
+    {
+      "handle": "pidilite-kit",
+      "title": "Pidilite Kit",
+      "count": 0
+    },
+    {
+      "handle": "pipe-cleaners-chenille-stems",
+      "title": "Pipe Cleaners & Chenille Stems",
+      "count": 0
+    },
+    {
+      "handle": "plant-miniatures",
+      "title": "Plant Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "planter-penstand-moulds",
+      "title": "Planter & Penstand Moulds",
+      "count": 0
+    },
+    {
+      "handle": "plastic-cover",
+      "title": "Plastic Cover",
+      "count": 0
+    },
+    {
+      "handle": "plastic-diamond-pearls",
+      "title": "Plastic Diamond & Pearls",
+      "count": 0
+    },
+    {
+      "handle": "plastic-stands",
+      "title": "Plastic Stands",
+      "count": 0
+    },
+    {
+      "handle": "polymer-chips",
+      "title": "Polymer Chips",
+      "count": 0
+    },
+    {
+      "handle": "pom-poms",
+      "title": "Pom Poms",
+      "count": 0
+    },
+    {
+      "handle": "pom-poms-pipe-cleaner",
+      "title": "Pom Poms & Pipe Cleaner",
+      "count": 0
+    },
+    {
+      "handle": "pop-socket-mobile-stand-airpod-cover-moulds",
+      "title": "Pop Socket, Mobile Stand & Airpod Cover Moulds",
+      "count": 0
+    },
+    {
+      "handle": "pouring-art",
+      "title": "Pouring Art",
+      "count": 0
+    },
+    {
+      "handle": "powder-pigments",
+      "title": "Powder Pigments",
+      "count": 0
+    },
+    {
+      "handle": "premium-pipe-cleaners-10mm-approx",
+      "title": "Premium Pipe Cleaners (10MM Approx.)",
+      "count": 0
+    },
+    {
+      "handle": "premium-pipe-cleaners-12mm-approx",
+      "title": "Premium Pipe Cleaners (12MM Approx.)",
+      "count": 0
+    },
+    {
+      "handle": "premium-pipe-cleaners-6-7mm-approx",
+      "title": "Premium Pipe Cleaners (6-7MM Approx.)",
+      "count": 0
+    },
+    {
+      "handle": "pressed-dry-flower",
+      "title": "Pressed Dry Flower",
+      "count": 0
+    },
+    {
+      "handle": "protection-cleaning-essentials",
+      "title": "Protection & Cleaning Essentials",
+      "count": 0
+    },
+    {
+      "handle": "punch-craft",
+      "title": "Punch Craft",
+      "count": 0
+    },
+    {
+      "handle": "punch-needle",
+      "title": "Punch Needle",
+      "count": 0
+    },
+    {
+      "handle": "pyramid-moulds",
+      "title": "Pyramid Moulds",
+      "count": 0
+    },
+    {
+      "handle": "quilling-art",
+      "title": "Quilling Art",
+      "count": 0
+    },
+    {
+      "handle": "quilling-craft",
+      "title": "Quilling Craft",
+      "count": 0
+    },
+    {
+      "handle": "rabbit-furr",
+      "title": "Rabbit Furr",
+      "count": 0
+    },
+    {
+      "handle": "rainbow",
+      "title": "Rainbow",
+      "count": 0
+    },
+    {
+      "handle": "rakhi-collection",
+      "title": "Rakhi Collection",
+      "count": 0
+    },
+    {
+      "handle": "rakhi-moulds",
+      "title": "Rakhi Moulds",
+      "count": 0
+    },
+    {
+      "handle": "raksha-bandhan",
+      "title": "Raksha Bandhan",
+      "count": 0
+    },
+    {
+      "handle": "reflective-powder",
+      "title": "Reflective Powder",
+      "count": 0
+    },
+    {
+      "handle": "regular-alcoholic-ink",
+      "title": "Regular Alcoholic Ink",
+      "count": 0
+    },
+    {
+      "handle": "religious-moulds",
+      "title": "Religious Moulds",
+      "count": 0
+    },
+    {
+      "handle": "resin",
+      "title": "RESIN",
+      "count": 0
+    },
+    {
+      "handle": "resin-art-kit",
+      "title": "Resin Art Kit",
+      "count": 0
+    },
+    {
+      "handle": "resin-essentials",
+      "title": "Resin Essentials",
+      "count": 0
+    },
+    {
+      "handle": "resin-pigments",
+      "title": "Resin Pigments",
+      "count": 0
+    },
+    {
+      "handle": "resin-raw-materials",
+      "title": "Resin Raw Materials",
+      "count": 0
+    },
+    {
+      "handle": "resin-transparent-pigment",
+      "title": "Resin Transparent Pigment",
+      "count": 0
+    },
+    {
+      "handle": "restocked",
+      "title": "Restocked",
+      "count": 0
+    },
+    {
+      "handle": "revised-rate",
+      "title": "Revised Rate",
+      "count": 0
+    },
+    {
+      "handle": "ring-base",
+      "title": "Ring Base",
+      "count": 0
+    },
+    {
+      "handle": "road-sign-miniatures",
+      "title": "Road Sign Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "sculpture-painting-art",
+      "title": "Sculpture Painting Art",
+      "count": 0
+    },
+    {
+      "handle": "sea-shells",
+      "title": "Sea Shells",
+      "count": 0
+    },
+    {
+      "handle": "self-adhesive-tapes-glue",
+      "title": "Self Adhesive Tapes & Glue",
+      "count": 0
+    },
+    {
+      "handle": "shakers-moulds",
+      "title": "Shaker'S Moulds",
+      "count": 0
+    },
+    {
+      "handle": "shell-chips",
+      "title": "Shell Chips",
+      "count": 0
+    },
+    {
+      "handle": "shell-granules",
+      "title": "Shell Granules",
+      "count": 0
+    },
+    {
+      "handle": "shimmer-pipe-cleaners",
+      "title": "Shimmer Pipe Cleaners",
+      "count": 0
+    },
+    {
+      "handle": "silicon-mould-making-kit",
+      "title": "Silicon Mould Making Kit",
+      "count": 0
+    },
+    {
+      "handle": "silicon-moulds",
+      "title": "Silicon Moulds",
+      "count": 0
+    },
+    {
+      "handle": "soap-making",
+      "title": "Soap Making",
+      "count": 0
+    },
+    {
+      "handle": "soap-moulds",
+      "title": "Soap Moulds",
+      "count": 0
+    },
+    {
+      "handle": "soap-pigments",
+      "title": "Soap Pigments",
+      "count": 0
+    },
+    {
+      "handle": "soap-raw-material",
+      "title": "Soap Raw Material",
+      "count": 0
+    },
+    {
+      "handle": "soap-tray-dispenser-moulds",
+      "title": "Soap Tray & Dispenser Moulds",
+      "count": 0
+    },
+    {
+      "handle": "stationery",
+      "title": "Stationery",
+      "count": 0
+    },
+    {
+      "handle": "stationery-moulds",
+      "title": "Stationery Moulds",
+      "count": 0
+    },
+    {
+      "handle": "stencils",
+      "title": "Stencils",
+      "count": 0
+    },
+    {
+      "handle": "stl",
+      "title": "Stl",
+      "count": 0
+    },
+    {
+      "handle": "stocking-flower-wires",
+      "title": "Stocking Flower Wires",
+      "count": 0
+    },
+    {
+      "handle": "stocking-nets",
+      "title": "Stocking Nets",
+      "count": 0
+    },
+    {
+      "handle": "storage-box-bowl-moulds",
+      "title": "Storage Box & Bowl Moulds",
+      "count": 0
+    },
+    {
+      "handle": "table-moulds-fittings",
+      "title": "Table Moulds & Fittings",
+      "count": 0
+    },
+    {
+      "handle": "tailoring-material",
+      "title": "Tailoring Material",
+      "count": 0
+    },
+    {
+      "handle": "taiwan-foils",
+      "title": "Taiwan Foils",
+      "count": 0
+    },
+    {
+      "handle": "tassels-pom-pom",
+      "title": "Tassels & Pom Pom",
+      "count": 0
+    },
+    {
+      "handle": "tax-0",
+      "title": "Tax 0%",
+      "count": 0
+    },
+    {
+      "handle": "tax-18",
+      "title": "Tax 18%",
+      "count": 0
+    },
+    {
+      "handle": "tax-3",
+      "title": "Tax 3%",
+      "count": 0
+    },
+    {
+      "handle": "tax-5",
+      "title": "Tax 5%",
+      "count": 0
+    },
+    {
+      "handle": "tea-light-candle-holders-moulds",
+      "title": "Tea Light & Candle Holders Moulds",
+      "count": 0
+    },
+    {
+      "handle": "teddy-furr",
+      "title": "Teddy Furr",
+      "count": 0
+    },
+    {
+      "handle": "tejas",
+      "title": "Tejas",
+      "count": 0
+    },
+    {
+      "handle": "tenwin",
+      "title": "Tenwin",
+      "count": 0
+    },
+    {
+      "handle": "tera-art-kit",
+      "title": "Tera Art Kit",
+      "count": 0
+    },
+    {
+      "handle": "teraart",
+      "title": "Teraart",
+      "count": 0
+    },
+    {
+      "handle": "thank-you-stickers",
+      "title": "Thank You Stickers",
+      "count": 0
+    },
+    {
+      "handle": "tie-dye-kits",
+      "title": "Tie & Dye Kits",
+      "count": 0
+    },
+    {
+      "handle": "tie-dye",
+      "title": "Tie-Dye",
+      "count": 0
+    },
+    {
+      "handle": "top-applications",
+      "title": "Top Applications",
+      "count": 0
+    },
+    {
+      "handle": "toy-material",
+      "title": "Toy Material",
+      "count": 0
+    },
+    {
+      "handle": "translucent-pigments",
+      "title": "Translucent Pigments",
+      "count": 0
+    },
+    {
+      "handle": "under-199",
+      "title": "Under ₹199",
+      "count": 0
+    },
+    {
+      "handle": "under-49",
+      "title": "Under ₹49",
+      "count": 0
+    },
+    {
+      "handle": "under-499",
+      "title": "Under ₹499",
+      "count": 0
+    },
+    {
+      "handle": "under-99",
+      "title": "Under ₹99",
+      "count": 0
+    },
+    {
+      "handle": "urlis-more",
+      "title": "Urlis & More",
+      "count": 0
+    },
+    {
+      "handle": "uv-dip-resin-for-flower-making",
+      "title": "UV Dip Resin for Flower Making",
+      "count": 0
+    },
+    {
+      "handle": "uv-dtf-sticker",
+      "title": "UV DTF Sticker",
+      "count": 0
+    },
+    {
+      "handle": "uv-resin",
+      "title": "Uv Resin",
+      "count": 0
+    },
+    {
+      "handle": "uv-resin-hard",
+      "title": "UV Resin Hard",
+      "count": 0
+    },
+    {
+      "handle": "valentine-day",
+      "title": "Valentine Day",
+      "count": 0
+    },
+    {
+      "handle": "varnish",
+      "title": "Varnish",
+      "count": 0
+    },
+    {
+      "handle": "vegetables-food-fruits-miniatures",
+      "title": "Vegetables, Food & Fruits Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "vehicle-miniatures",
+      "title": "Vehicle Miniatures",
+      "count": 0
+    },
+    {
+      "handle": "washi-tapes",
+      "title": "Washi Tapes",
+      "count": 0
+    },
+    {
+      "handle": "wax-seal-art",
+      "title": "Wax Seal Art",
+      "count": 0
+    },
+    {
+      "handle": "weight-product",
+      "title": "Weight Product",
+      "count": 0
+    },
+    {
+      "handle": "wlxy",
+      "title": "Wlxy",
+      "count": 0
+    },
+    {
+      "handle": "wooden-clips-1",
+      "title": "Wooden Clips",
+      "count": 0
+    },
+    {
+      "handle": "wooden-easel-stands",
+      "title": "Wooden Easel Stands",
+      "count": 0
+    }
+  ]
+}

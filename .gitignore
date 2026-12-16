@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local JSON Database (9,731+ files stay local; exported bundle in frontend/public/data/ is committed)
+storage/db/
+
+# Logs & Runtime Locks
+logs/
+*.log
+*.log.gz
+*.lock
+*.tmp
+
+# Environment
+.env
+.env.local
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS
+.DS_Store
+Thumbs.db

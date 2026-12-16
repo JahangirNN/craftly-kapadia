@@ -1,0 +1,344 @@
+"""
+Comprehensive Unit & Integration Tests for justcraftit Scraper, Delta Engine & Exporter.
+Runnable via: python -m unittest discover -s tests -v
+"""
+import json
+import os
+import shutil
+import tempfile
+import time
+import unittest
+
+from scraper.delta import apply_delta_result
+from scraper.parser import (
+    classify_dual_tiers,
+    extract_pack_quantity,
+    merge_js_stock_payload,
+    normalize_product_from_json,
+    parse_price,
+)
+from scripts.export_viewer_data import export_catalog_for_viewer
+from storage.db import (
+    append_delta_event,
+    build_and_save_index,
+    generate_product_id,
+    load_product,
+    read_delta_events,
+    save_collections,
+    save_product,
+)
+from storage.network import is_challenge_response
+from storage.rate_limiter import (
+    CircuitBreakerOpenError,
+    acquire_permit,
+    configure_store_rate_limits,
+    is_circuit_open,
+    parse_retry_after,
+    record_throttle,
+    reset_rate_limiter,
+)
+from sync_catalog import select_due_products
+
+
+class TestDualTierParser(unittest.TestCase):
+    def test_extract_pack_quantity_variants(self) -> None:
+        self.assertEqual(extract_pack_quantity("1 Pc"), 1)
+        self.assertEqual(extract_pack_quantity("Default Title"), 1)
+        self.assertEqual(extract_pack_quantity("Pack Of 10"), 10)
+        self.assertEqual(extract_pack_quantity("25 Pcs"), 25)
+        self.assertEqual(extract_pack_quantity("Set of 6"), 6)
+        self.assertEqual(extract_pack_quantity("Box of 12"), 12)
+        self.assertEqual(extract_pack_quantity("Dozen"), 12)
+        self.assertEqual(extract_pack_quantity("2 Dozen"), 24)
+
+    def test_parse_price_json_and_js_cents(self) -> None:
+        self.assertEqual(parse_price("120.00", is_cents=False), 120.0)
+        self.assertEqual(parse_price(12000, is_cents=True), 120.0)
+        self.assertEqual(parse_price(4995, is_cents=True), 49.95)
+        self.assertIsNone(parse_price(None, is_cents=True))
+
+    def test_classify_dual_tiers_single_and_bulk(self) -> None:
+        variants = [
+            {"id": 101, "title": "1 Pc", "option1": "1 Pc", "sku": "SKU-1", "price": "45.00", "compare_at_price": "60.00"},
+            {"id": 102, "title": "Pack Of 10", "option1": "Pack Of 10", "sku": "SKU-10", "price": "350.00", "compare_at_price": "450.00"},
+            {"id": 103, "title": "25 Pcs", "option1": "25 Pcs", "sku": "SKU-25", "price": "750.00", "compare_at_price": "1000.00"},
+        ]
+        res = classify_dual_tiers(variants, is_js_payload=False)
+        self.assertIsNotNone(res["single_tier"])
+        self.assertEqual(res["single_tier"]["price"], 45.0)
+        self.assertIsNotNone(res["bulk_tier"])
+        self.assertEqual(res["bulk_tier"]["pack_qty"], 10)
+        self.assertEqual(res["bulk_tier"]["price"], 350.0)
+        self.assertEqual(res["bulk_tier"]["unit_price"], 35.0)
+        self.assertEqual(len(res["bulk_tiers"]), 2)
+        self.assertIsNone(res["single_in_stock"])
+        self.assertIsNone(res["bulk_in_stock"])
+        self.assertEqual(res["availability"], "unknown")
+
+    def test_single_variant_fallback(self) -> None:
+        variants = [{"id": 201, "title": "Default Title", "sku": "ONLY-1", "price": "99.00"}]
+        res = classify_dual_tiers(variants, is_js_payload=False)
+        self.assertEqual(res["single_tier"]["sku"], "ONLY-1")
+        self.assertIsNone(res["bulk_tier"])
+        self.assertEqual(res["bulk_tiers"], [])
+
+    def test_merge_js_payload_converts_paise_and_detects_diff(self) -> None:
+        raw_json = {
+            "id": 9001,
+            "handle": "resin-charm-pack",
+            "title": "Resin Charm",
+            "body_html": "<p>Pretty resin charm</p>",
+            "variants": [
+                {"id": 1, "title": "1 Pc", "sku": "RC-1", "price": "50.00"},
+                {"id": 2, "title": "Pack Of 10", "sku": "RC-10", "price": "400.00"},
+            ],
+        }
+        canonical = normalize_product_from_json(raw_json, collections=["charms"])
+        self.assertEqual(canonical["single_tier"]["price"], 50.0)
+        self.assertEqual(canonical["bulk_tier"]["price"], 400.0)
+
+        js_payload = {
+            "title": "Resin Charm",
+            "variants": [
+                {"id": 1, "title": "1 Pc", "option1": "1 Pc", "sku": "RC-1", "price": 5500, "available": False},
+                {"id": 2, "title": "Pack Of 10", "option1": "Pack Of 10", "sku": "RC-10", "price": 38000, "available": True},
+            ],
+        }
+        updated, diff = merge_js_stock_payload(canonical, js_payload)
+        self.assertEqual(updated["single_tier"]["price"], 55.0)
+        self.assertEqual(updated["bulk_tier"]["price"], 380.0)
+        self.assertEqual(updated["bulk_tier"]["unit_price"], 38.0)
+        self.assertFalse(updated["single_in_stock"])
+        self.assertTrue(updated["bulk_in_stock"])
+        self.assertTrue(diff["single_price_changed"])
+        self.assertTrue(diff["bulk_price_changed"])
+        self.assertIsNotNone(updated["last_verified_at"])
+
+
+class TestRateLimiterAndResilience(unittest.TestCase):
+    def setUp(self) -> None:
+        reset_rate_limiter()
+
+    def tearDown(self) -> None:
+        reset_rate_limiter()
+
+    def test_parse_retry_after_and_escalating_cooldown(self) -> None:
+        self.assertEqual(parse_retry_after("45"), 45.0)
+        self.assertEqual(parse_retry_after(None, default_cooldown=60.0), 60.0)
+
+        configure_store_rate_limits(
+            "justcraftit",
+            requests_per_second=10.0,
+            delay_seconds=0.0,
+            jitter_min_seconds=0.0,
+            jitter_max_seconds=0.0,
+            cooldown_schedule_seconds=[60.0, 120.0, 300.0],
+        )
+        tripped1, exp1 = record_throttle("justcraftit", threshold=1, cooldown_seconds=None)
+        self.assertTrue(tripped1)
+        self.assertTrue(is_circuit_open("justcraftit"))
+        self.assertGreaterEqual(exp1 - time.time(), 55.0)
+
+        with self.assertRaises(CircuitBreakerOpenError):
+            acquire_permit("justcraftit", fail_on_circuit_open=True)
+
+        # Second consecutive throttle escalates to >= 120s
+        tripped2, exp2 = record_throttle("justcraftit", threshold=1, cooldown_seconds=None)
+        self.assertTrue(tripped2)
+        self.assertGreaterEqual(exp2 - time.time(), 115.0)
+
+    def test_challenge_detection(self) -> None:
+        self.assertEqual(is_challenge_response(429, "Too many requests"), "rate_limited")
+        self.assertEqual(
+            is_challenge_response(403, '<script id="human-signals-library"></script>'),
+            "blocked",
+        )
+        self.assertEqual(
+            is_challenge_response(200, "<html>Verifying your connection...</html>"),
+            "blocked",
+        )
+        self.assertIsNone(is_challenge_response(200, '{"product": {}}'))
+
+    def test_never_stamp_last_verified_on_failure(self) -> None:
+        product = normalize_product_from_json(
+            {
+                "id": 1,
+                "handle": "test-item",
+                "title": "Test Item",
+                "variants": [{"id": 11, "title": "1 Pc", "sku": "T1", "price": "20.00"}],
+            }
+        )
+        self.assertIsNone(product["last_verified_at"])
+
+        for status in ("rate_limited", "blocked", "error"):
+            updated, evt = apply_delta_result(product, {"status": status, "error": "fail"})
+            self.assertIsNone(updated["last_verified_at"])
+            self.assertIsNone(evt)
+
+
+class TestAtomicDbAndScheduler(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp_dir = tempfile.mkdtemp(prefix="jci_test_")
+        self.db_dir = os.path.join(self.tmp_dir, "db")
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_atomic_upsert_and_delta_queue(self) -> None:
+        p1 = normalize_product_from_json(
+            {
+                "id": 10,
+                "handle": "beads-mix",
+                "title": "Beads Mix",
+                "body_html": "<b>Long HTML</b>",
+                "variants": [
+                    {"id": 1, "title": "1 Pc", "sku": "BM-1", "price": "30.00"},
+                    {"id": 2, "title": "Pack Of 10", "sku": "BM-10", "price": "250.00"},
+                ],
+            },
+            collections=["beads"],
+        )
+        saved1 = save_product(p1, base_dir=self.db_dir)
+        self.assertEqual(saved1["id"], generate_product_id("justcraftit", "beads-mix"))
+        created_at = saved1["created_at"]
+
+        # Re-save with new collection merges collections and keeps created_at
+        p1_again = normalize_product_from_json(
+            {
+                "id": 10,
+                "handle": "beads-mix",
+                "title": "Beads Mix",
+                "variants": [
+                    {"id": 1, "title": "1 Pc", "sku": "BM-1", "price": "30.00"},
+                    {"id": 2, "title": "Pack Of 10", "sku": "BM-10", "price": "250.00"},
+                ],
+            },
+            collections=["craft-supplies"],
+        )
+        saved2 = save_product(p1_again, base_dir=self.db_dir)
+        self.assertEqual(saved2["created_at"], created_at)
+        self.assertEqual(saved2["collections"], ["beads", "craft-supplies"])
+
+        # First hydration establishes baseline stock=True
+        hydrated, evt1 = apply_delta_result(
+            saved2,
+            {
+                "status": "success",
+                "data": {
+                    "variants": [
+                        {"id": 1, "title": "1 Pc", "price": 3000, "available": True},
+                        {"id": 2, "title": "Pack Of 10", "price": 25000, "available": True},
+                    ]
+                },
+            },
+        )
+        self.assertIsNone(evt1)
+        self.assertTrue(hydrated["bulk_in_stock"])
+
+        # Second hydration flips bulk stock -> False and price -> 260.00
+        flipped, evt2 = apply_delta_result(
+            hydrated,
+            {
+                "status": "success",
+                "data": {
+                    "variants": [
+                        {"id": 1, "title": "1 Pc", "price": 3000, "available": True},
+                        {"id": 2, "title": "Pack Of 10", "price": 26000, "available": False},
+                    ]
+                },
+            },
+        )
+        self.assertIsNotNone(evt2)
+        self.assertTrue(evt2["bulk_stock_changed"])
+        self.assertTrue(evt2["bulk_price_changed"])
+        self.assertFalse(flipped["bulk_in_stock"])
+
+        queue_file = os.path.join(self.db_dir, "history", "delta_events.jsonl")
+        append_delta_event(evt2, queue_file=queue_file)
+        events = read_delta_events(queue_file=queue_file)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["handle"], "beads-mix")
+
+        save_product(flipped, base_dir=self.db_dir)
+        reloaded = load_product("beads-mix", base_dir=self.db_dir)
+        self.assertEqual(reloaded["bulk_tier"]["price"], 260.0)
+
+        idx = build_and_save_index(base_dir=self.db_dir)
+        self.assertIn("beads-mix", idx)
+        self.assertEqual(idx["beads-mix"]["bulk_price"], 260.0)
+
+    def test_three_strike_404_preserves_prices(self) -> None:
+        prod = normalize_product_from_json(
+            {
+                "id": 20,
+                "handle": "vanishing-item",
+                "title": "Vanishing Item",
+                "variants": [
+                    {"id": 1, "title": "1 Pc", "sku": "V-1", "price": "80.00"},
+                    {"id": 2, "title": "Pack Of 5", "sku": "V-5", "price": "350.00"},
+                ],
+            }
+        )
+        prod["single_in_stock"] = True
+        prod["bulk_in_stock"] = True
+
+        for strike in (1, 2):
+            prod, evt = apply_delta_result(prod, {"status": "not_found"}, delist_strike_threshold=3)
+            self.assertEqual(prod["delist_strikes"], strike)
+            self.assertFalse(prod["delisted"])
+            self.assertIsNone(evt)
+
+        prod, evt3 = apply_delta_result(prod, {"status": "not_found"}, delist_strike_threshold=3)
+        self.assertEqual(prod["delist_strikes"], 3)
+        self.assertTrue(prod["delisted"])
+        self.assertFalse(prod["bulk_in_stock"])
+        self.assertEqual(prod["bulk_tier"]["price"], 350.0)
+        self.assertIsNotNone(evt3)
+        self.assertEqual(evt3["reason"], "delisted_404")
+
+    def test_fair_lru_scheduler_and_exporter(self) -> None:
+        now = 1_800_000_000.0
+        old_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 500 * 60))
+        fresh_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 10 * 60))
+
+        index_map = {
+            "fresh-item": {"handle": "fresh-item", "bulk_in_stock": True, "last_verified_at": fresh_iso},
+            "stale-nonprio": {"handle": "stale-nonprio", "bulk_in_stock": False, "last_verified_at": old_iso},
+            "stale-prio": {"handle": "stale-prio", "bulk_in_stock": True, "last_verified_at": old_iso},
+            "never-verified": {"handle": "never-verified", "bulk_in_stock": None, "last_verified_at": None},
+        }
+        due = select_due_products(
+            index_map,
+            priority_interval_minutes=180,
+            full_interval_minutes=720,
+            now_ts=now,
+        )
+        due_handles = [d["handle"] for d in due]
+        self.assertEqual(due_handles, ["never-verified", "stale-prio"])
+
+        # Test viewer exporter strips body_html / description_text bloat
+        p = normalize_product_from_json(
+            {
+                "id": 99,
+                "handle": "export-test",
+                "title": "Export Test",
+                "body_html": "<div>Huge HTML description</div>",
+                "variants": [{"id": 1, "title": "Pack Of 10", "sku": "EX-10", "price": "199.00"}],
+            },
+            collections=["charms"],
+        )
+        save_product(p, base_dir=self.db_dir)
+        save_collections([{"id": 1, "handle": "charms", "title": "Charms"}], base_dir=self.db_dir)
+        out_dir = os.path.join(self.tmp_dir, "viewer_data")
+        summary = export_catalog_for_viewer(db_dir=self.db_dir, output_dir=out_dir)
+        self.assertEqual(summary["total_products"], 1)
+
+        with open(os.path.join(out_dir, "catalog.json"), "r", encoding="utf-8") as f:
+            exported = json.load(f)
+        self.assertNotIn("body_html", exported[0])
+        self.assertNotIn("description_text", exported[0])
+        self.assertEqual(exported[0]["bulk_tier"]["price"], 199.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

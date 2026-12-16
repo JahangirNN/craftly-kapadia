@@ -1,0 +1,26 @@
+{
+  "store": "justcraftit",
+  "base_url": "https://www.justcraftit.in",
+  "priority_interval_minutes": 180,
+  "full_catalog_interval_minutes": 720,
+  "max_workers": 1,
+  "requests_per_second": 0.4,
+  "delay_seconds": 2.0,
+  "jitter_min_seconds": 0.5,
+  "jitter_max_seconds": 1.5,
+  "timeout_seconds": 15.0,
+  "cooldown_schedule_seconds": [60, 120, 300, 900, 1800],
+  "delist_strike_threshold": 3,
+  "db_dir": "storage/db",
+  "delta_queue_file": "storage/db/history/delta_events.jsonl",
+  "logging": {
+    "log_dir": "logs",
+    "general_log": "freshner.log",
+    "error_log": "errors.log",
+    "rotation_general": "20 MB",
+    "rotation_error": "10 MB",
+    "retention_general": "14 days",
+    "retention_error": "30 days",
+    "console_level": "INFO"
+  }
+}
