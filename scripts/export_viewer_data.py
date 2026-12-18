@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from storage.db import STORE_NAME, list_all_products, load_collections
+from storage.db import STORE_NAME, list_all_products, load_collections, load_index
 from storage.logger import init_logger, log_success
 
 
@@ -75,6 +75,7 @@ def export_catalog_for_viewer(
     os.makedirs(output_dir, exist_ok=True)
 
     products = list_all_products(base_dir=db_dir, store=STORE_NAME)
+    index_map = load_index(base_dir=db_dir)
     stored_collections = load_collections(base_dir=db_dir)
     col_title_map = {
         c.get("handle"): c.get("title") or c.get("handle")
@@ -91,6 +92,11 @@ def export_catalog_for_viewer(
 
     for p in products:
         lean = build_lean_viewer_product(p)
+        idx_entry = index_map.get(lean["handle"])
+        if idx_entry and idx_entry.get("last_verified_at"):
+            idx_ts = idx_entry["last_verified_at"]
+            if not lean.get("last_verified_at") or idx_ts > lean["last_verified_at"]:
+                lean["last_verified_at"] = idx_ts
         lean_catalog.append(lean)
 
         if lean["bulk_in_stock"] is True:

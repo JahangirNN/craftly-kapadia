@@ -56,13 +56,14 @@ def run_daemon_loop(
     force_first: bool = False,
     priority_only: bool = False,
     skip_price_sweep: bool = False,
+    full_js: bool = False,
     auto_push: Optional[bool] = None,
     once: bool = False,
     config_path: str = DEFAULT_CONFIG_PATH,
     pid_path: str = DEFAULT_PID_PATH,
 ) -> None:
     """
-    Main recurring daemon loop executing run_catalog_sync() every 2 hours (default 120m).
+    Main recurring daemon loop executing run_catalog_sync() on the configured cadence (default 30m).
     Enforces singleton execution via OS file lock mutex and drift-compensated sleep.
     """
     init_logger()
@@ -83,12 +84,15 @@ def run_daemon_loop(
         register_signal_handlers()
         cfg = load_delta_config(config_path)
         effective_interval = float(
-            interval_minutes if interval_minutes is not None else cfg.get("check_interval_minutes", 120)
+            interval_minutes if interval_minutes is not None else cfg.get("check_interval_minutes", 30)
         )
 
         log_info("=" * 72)
-        log_info("JUSTCRAFTIT 2-HOUR BACKGROUND FRESHNER DAEMON STARTED")
-        log_info(f"PID={os.getpid()} | Interval={effective_interval:.1f}m | Once={once} | AutoPush={auto_push}")
+        log_info("JUSTCRAFTIT ADR 0014 TWO-TIER BACKGROUND FRESHNER DAEMON STARTED")
+        log_info(
+            f"PID={os.getpid()} | Mode={'full_js' if full_js else cfg.get('sync_mode', 'two_tier_fast_sweep')} | "
+            f"Interval={effective_interval:.1f}m | Once={once} | AutoPush={auto_push}"
+        )
         log_info(f"Lock File: {pid_path} | Operational Log: logs/freshner.log")
         log_info("=" * 72)
 
@@ -114,6 +118,7 @@ def run_daemon_loop(
                     interval_override=effective_interval,
                     skip_price_sweep=skip_price_sweep,
                     auto_push=auto_push,
+                    full_js=full_js,
                 )
                 log_success(
                     f"Cycle #{cycle} Completed | Checked: {stats['products_checked']}, "
@@ -148,11 +153,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="justcraftit 2-Hour Background Freshner Daemon")
     parser.add_argument("--config", default=DEFAULT_CONFIG_PATH, help="Path to delta_config.json")
     parser.add_argument("--pid-file", default=DEFAULT_PID_PATH, help="Path to daemon PID lock file")
-    parser.add_argument("--interval", type=float, default=None, help="Cycle interval in minutes (default 120)")
+    parser.add_argument("--interval", type=float, default=None, help="Cycle interval in minutes (default 30 from config)")
     parser.add_argument("--limit", type=int, default=None, help="Max products per cycle")
     parser.add_argument("--force-first", action="store_true", help="Force verify on first cycle")
     parser.add_argument("--priority-only", action="store_true", help="Only sync priority/unhydrated items")
-    parser.add_argument("--skip-price-sweep", action="store_true", help="Skip Phase A /products.json sweep")
+    parser.add_argument("--skip-price-sweep", action="store_true", help="Skip Phase A /products.json sweep in --full-js mode")
+    parser.add_argument("--full-js", action="store_true", help="Use legacy full /products/{handle}.js sweep instead of two-tier fast sweep")
     parser.add_argument("--auto-push", action="store_true", help="Auto-push updated viewer data to GitHub")
     parser.add_argument("--once", action="store_true", help="Run one cycle and exit")
     args = parser.parse_args()
@@ -163,6 +169,7 @@ def main() -> None:
         force_first=args.force_first,
         priority_only=args.priority_only,
         skip_price_sweep=args.skip_price_sweep,
+        full_js=args.full_js,
         auto_push=True if args.auto_push else None,
         once=args.once,
         config_path=args.config,

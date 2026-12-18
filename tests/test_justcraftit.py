@@ -22,10 +22,13 @@ from storage.daemon_lock import acquire_daemon_lock, is_daemon_locked, release_d
 from storage.db import (
     append_delta_event,
     build_and_save_index,
+    build_index_entry,
     generate_product_id,
+    load_index,
     load_product,
     read_delta_events,
     save_collections,
+    save_index,
     save_product,
 )
 from storage.network import is_challenge_response
@@ -38,7 +41,13 @@ from storage.rate_limiter import (
     record_throttle,
     reset_rate_limiter,
 )
-from sync_catalog import apply_price_sweep_product, select_due_products
+from sync_catalog import (
+    apply_price_sweep_product,
+    apply_tier1_product_diff,
+    run_tier1_catalog_sweep,
+    select_due_products,
+    select_vanished_handles,
+)
 
 
 class TestDualTierParser(unittest.TestCase):
@@ -562,6 +571,135 @@ class TestGuruTechniques(unittest.TestCase):
         self.assertEqual(c_res["never_verified"], 1)
         self.assertEqual(c_res["active_delist_strikes"], 1)
         self.assertEqual(c_res["delta_events_total"], 1)
+
+    def test_incremental_index_and_tier1_fast_path(self) -> None:
+        import httpx
+
+        db_dir = os.path.join(self.tmp_dir, "db")
+        queue_file = os.path.join(db_dir, "history", "delta_events.jsonl")
+
+        raw_unchanged = {
+            "id": 101,
+            "handle": "unchanged-item",
+            "title": "Unchanged Item",
+            "updated_at": "2026-12-16T10:00:00+05:30",
+            "body_html": "<p>Unchanged</p>",
+            "variants": [
+                {"id": 1001, "title": "1 Pc", "sku": "U-1", "price": "50.00", "available": True},
+                {"id": 1002, "title": "Pack Of 10", "sku": "U-10", "price": "400.00", "available": True},
+            ],
+        }
+        raw_changed = {
+            "id": 102,
+            "handle": "changed-item",
+            "title": "Changed Item",
+            "updated_at": "2026-12-16T10:00:00+05:30",
+            "body_html": "<p>Changed</p>",
+            "variants": [
+                {"id": 2001, "title": "1 Pc", "sku": "C-1", "price": "60.00", "available": True},
+                {"id": 2002, "title": "Pack Of 10", "sku": "C-10", "price": "500.00", "available": True},
+            ],
+        }
+
+        p1 = normalize_product_from_json(raw_unchanged, collections=["beads"])
+        p1["last_verified_at"] = "2026-12-16T00:00:00Z"
+        p2 = normalize_product_from_json(raw_changed, collections=["charms"])
+        p2["last_verified_at"] = "2026-12-16T00:00:00Z"
+        p1 = save_product(p1, base_dir=db_dir)
+        p2 = save_product(p2, base_dir=db_dir)
+
+        idx_map = {
+            "unchanged-item": build_index_entry(p1),
+            "changed-item": build_index_entry(p2),
+        }
+        save_index(idx_map, base_dir=db_dir)
+        loaded_idx = load_index(base_dir=db_dir)
+        self.assertEqual(loaded_idx["unchanged-item"]["source_updated_at"], "2026-12-16T10:00:00+05:30")
+
+        # Now changed-item flips bulk available -> False and price -> 480.00
+        raw_changed_live = dict(raw_changed)
+        raw_changed_live["updated_at"] = "2026-12-17T08:00:00+05:30"
+        raw_changed_live["variants"] = [
+            {"id": 2001, "title": "1 Pc", "sku": "C-1", "price": "60.00", "available": True},
+            {"id": 2002, "title": "Pack Of 10", "sku": "C-10", "price": "480.00", "available": False},
+        ]
+
+        transport = httpx.MockTransport(
+            lambda req: httpx.Response(200, json={"products": [raw_unchanged, raw_changed_live]})
+        )
+        noop_limiter = {
+            "acquire_permit": lambda: 0.0,
+            "record_success": lambda: None,
+            "record_throttle": lambda **kw: (False, 0.0),
+            "is_circuit_open": lambda: False,
+        }
+        with httpx.Client(transport=transport) as client:
+            stats, seen, changed = run_tier1_catalog_sweep(
+                client=client,
+                limiter=noop_limiter,
+                base_url="https://www.justcraftit.in",
+                target_db=db_dir,
+                queue_file=queue_file,
+                index_map=loaded_idx,
+            )
+
+        self.assertEqual(stats["scanned"], 2)
+        self.assertEqual(stats["fast_path_hits"], 1)
+        self.assertEqual(stats["disk_writes"], 1)
+        self.assertEqual(stats["price_changes"], 1)
+        self.assertEqual(stats["stock_changes"], 1)
+        self.assertEqual(seen, {"unchanged-item", "changed-item"})
+        self.assertEqual(changed, ["changed-item"])
+        self.assertNotEqual(loaded_idx["unchanged-item"]["last_verified_at"], "2026-12-16T00:00:00Z")
+        self.assertFalse(loaded_idx["changed-item"]["bulk_in_stock"])
+        self.assertEqual(loaded_idx["changed-item"]["bulk_price"], 480.0)
+
+        events = read_delta_events(queue_file=queue_file)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["reason"], "tier1_sweep")
+
+    def test_vanished_handles_safety_guard(self) -> None:
+        idx_map = {
+            f"item-{i}": {"handle": f"item-{i}", "delisted": False}
+            for i in range(10)
+        }
+        # Early stop must return []
+        self.assertEqual(select_vanished_handles(idx_map, {"item-0"}, stopped_early=True), [])
+        # Coverage < 80% (7/10) must return []
+        self.assertEqual(
+            select_vanished_handles(idx_map, {f"item-{i}" for i in range(7)}, stopped_early=False),
+            [],
+        )
+        # Coverage >= 80% (8/10) returns the 2 vanished handles
+        self.assertEqual(
+            select_vanished_handles(idx_map, {f"item-{i}" for i in range(8)}, stopped_early=False),
+            ["item-8", "item-9"],
+        )
+
+    def test_apply_tier1_product_diff_restores_delisted(self) -> None:
+        raw = {
+            "id": 300,
+            "handle": "restored-item",
+            "title": "Restored Item",
+            "updated_at": "2026-12-17T09:00:00+05:30",
+            "variants": [{"id": 1, "title": "Pack Of 10", "sku": "R-10", "price": "200.00", "available": True}],
+        }
+        existing = normalize_product_from_json(raw, collections=["moulds"])
+        existing["delisted"] = True
+        existing["delist_strikes"] = 3
+        existing["bulk_in_stock"] = False
+
+        updated, evt, is_new, needs_write = apply_tier1_product_diff(
+            raw, existing, base_url="https://www.justcraftit.in"
+        )
+        self.assertFalse(is_new)
+        self.assertTrue(needs_write)
+        self.assertFalse(updated["delisted"])
+        self.assertEqual(updated["delist_strikes"], 0)
+        self.assertTrue(updated["bulk_in_stock"])
+        self.assertEqual(updated["collections"], ["moulds"])
+        self.assertIsNotNone(evt)
+        self.assertEqual(evt["reason"], "tier1_restored")
 
 
 if __name__ == "__main__":

@@ -182,6 +182,41 @@ def load_collections(base_dir: str = "storage/db") -> List[Dict[str, Any]]:
         return []
 
 
+def build_index_entry(product: Dict[str, Any], store: str = STORE_NAME) -> Dict[str, Any]:
+    """Build a canonical index.json summary entry from a product dict."""
+    handle = product.get("handle", "")
+    single_tier = product.get("single_tier") or {}
+    bulk_tier = product.get("bulk_tier") or {}
+    rel_path = product.get("file_path") or f"{store}/products/{sanitize_handle(handle)}.json"
+    return {
+        "id": product.get("id") or generate_product_id(store, handle),
+        "handle": handle,
+        "title": product.get("title", ""),
+        "sku": single_tier.get("sku") or bulk_tier.get("sku") or product.get("source_sku", ""),
+        "collections": product.get("collections", []),
+        "single_price": single_tier.get("price"),
+        "bulk_price": bulk_tier.get("price"),
+        "bulk_unit_price": bulk_tier.get("unit_price"),
+        "bulk_pack_qty": bulk_tier.get("pack_qty"),
+        "single_in_stock": product.get("single_in_stock"),
+        "bulk_in_stock": product.get("bulk_in_stock"),
+        "availability": product.get("availability", "unknown"),
+        "delist_strikes": product.get("delist_strikes", 0),
+        "delisted": product.get("delisted", False),
+        "source_updated_at": product.get("source_updated_at"),
+        "last_verified_at": product.get("last_verified_at"),
+        "updated_at": product.get("updated_at"),
+        "file_path": rel_path.replace("\\", "/"),
+    }
+
+
+def save_index(index_map: Dict[str, Any], base_dir: str = "storage/db") -> Dict[str, Any]:
+    """Atomically persist an in-memory index_map directly to storage/db/index.json."""
+    index_path = os.path.join(base_dir, "index.json")
+    _atomic_write_json_with_retry(index_path, index_map)
+    return index_map
+
+
 def build_and_save_index(base_dir: str = "storage/db", store: str = STORE_NAME) -> Dict[str, Any]:
     """Scan all product files and compile storage/db/index.json keyed by handle."""
     products = list_all_products(base_dir=base_dir, store=store)
@@ -191,32 +226,9 @@ def build_and_save_index(base_dir: str = "storage/db", store: str = STORE_NAME) 
         handle = p.get("handle")
         if not handle:
             continue
-        single_tier = p.get("single_tier") or {}
-        bulk_tier = p.get("bulk_tier") or {}
-        rel_path = p.get("file_path") or f"{store}/products/{sanitize_handle(handle)}.json"
-        index_map[handle] = {
-            "id": p.get("id") or generate_product_id(store, handle),
-            "handle": handle,
-            "title": p.get("title", ""),
-            "sku": single_tier.get("sku") or bulk_tier.get("sku") or p.get("source_sku", ""),
-            "collections": p.get("collections", []),
-            "single_price": single_tier.get("price"),
-            "bulk_price": bulk_tier.get("price"),
-            "bulk_unit_price": bulk_tier.get("unit_price"),
-            "bulk_pack_qty": bulk_tier.get("pack_qty"),
-            "single_in_stock": p.get("single_in_stock"),
-            "bulk_in_stock": p.get("bulk_in_stock"),
-            "availability": p.get("availability", "unknown"),
-            "delist_strikes": p.get("delist_strikes", 0),
-            "delisted": p.get("delisted", False),
-            "last_verified_at": p.get("last_verified_at"),
-            "updated_at": p.get("updated_at"),
-            "file_path": rel_path.replace("\\", "/"),
-        }
+        index_map[handle] = build_index_entry(p, store=store)
 
-    index_path = os.path.join(base_dir, "index.json")
-    _atomic_write_json_with_retry(index_path, index_map)
-    return index_map
+    return save_index(index_map, base_dir=base_dir)
 
 
 def load_index(base_dir: str = "storage/db") -> Dict[str, Any]:
