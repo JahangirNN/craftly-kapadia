@@ -15,6 +15,8 @@ export interface CatalogProduct {
   title: string;
   vendor: string;
   product_type: string;
+  category: string;
+  subcollection: string;
   source_sku: string;
   tags: string[];
   collections: string[];
@@ -36,6 +38,17 @@ export interface CollectionSummary {
   handle: string;
   title: string;
   count: number;
+  bulk_in_stock_count?: number;
+  image?: string;
+  is_primary?: boolean;
+}
+
+export interface SubcollectionSummary {
+  handle: string;
+  title: string;
+  parent: string;
+  count: number;
+  bulk_in_stock_count?: number;
 }
 
 export interface CatalogMeta {
@@ -47,7 +60,9 @@ export interface CatalogMeta {
   verified_count: number;
   with_description_count?: number;
   total_collections: number;
+  total_subcollections?: number;
   collections: CollectionSummary[];
+  subcollections?: SubcollectionSummary[];
 }
 
 export type SortOption =
@@ -57,9 +72,12 @@ export type SortOption =
   | 'unit_price_asc'
   | 'recently_verified';
 
+export type StockFilter = 'all' | 'bulk_in_stock' | 'single_in_stock' | 'out_of_stock';
+
 export interface CatalogFilterState {
   search: string;
   collection: string;
-  bulkInStockOnly: boolean;
+  subcollection: string;
+  stockFilter: StockFilter;
   sortBy: SortOption;
 }

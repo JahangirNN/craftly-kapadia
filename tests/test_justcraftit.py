@@ -17,7 +17,7 @@ from scraper.parser import (
     normalize_product_from_json,
     parse_price,
 )
-from scripts.export_viewer_data import export_catalog_for_viewer
+from scripts.export_viewer_data import classify_primary_collection, export_catalog_for_viewer
 from storage.daemon_lock import acquire_daemon_lock, is_daemon_locked, release_daemon_lock
 from storage.db import (
     append_delta_event,
@@ -700,6 +700,54 @@ class TestGuruTechniques(unittest.TestCase):
         self.assertEqual(updated["collections"], ["moulds"])
         self.assertIsNotNone(evt)
         self.assertEqual(evt["reason"], "tier1_restored")
+
+    def test_collection_classification_and_enriched_meta_export(self) -> None:
+        self.assertEqual(
+            classify_primary_collection({"title": "Round Silicone Mould 6 Cavity"}),
+            "Silicone & Handmade Moulds",
+        )
+        self.assertEqual(
+            classify_primary_collection({"title": "1:1 Epoxy Resin Kit", "product_type": "RESIN"}),
+            "Resin, Pigments & Glitters",
+        )
+        self.assertEqual(
+            classify_primary_collection({"title": "Gold Keychain Ring 25mm"}),
+            "Keychains, Rings & Findings",
+        )
+
+        db_dir = os.path.join(self.tmp_dir, "col_db")
+        p1 = normalize_product_from_json({
+            "id": 1,
+            "handle": "mould-1",
+            "title": "Heart Silicone Mould",
+            "product_type": "Silicon Mould",
+            "images": [{"src": "https://cdn.example.com/m1.jpg"}],
+            "variants": [{"id": 11, "title": "Pack Of 10", "price": "150.00", "available": True}],
+        })
+        p2 = normalize_product_from_json({
+            "id": 2,
+            "handle": "wax-1",
+            "title": "Gold Sealing Wax Beads",
+            "product_type": "WAX SEAL",
+            "images": [{"src": "https://cdn.example.com/w1.jpg"}],
+            "variants": [{"id": 22, "title": "Pack Of 10", "price": "200.00", "available": False}],
+        })
+        save_product(p1, base_dir=db_dir)
+        save_product(p2, base_dir=db_dir)
+        # Empty stored collections must NOT pollute meta.json with 0-count entries
+        save_collections([{"id": 999, "handle": "empty-col", "title": "Empty Col"}], base_dir=db_dir)
+
+        out_dir = os.path.join(self.tmp_dir, "out_viewer")
+        summary = export_catalog_for_viewer(db_dir=db_dir, output_dir=out_dir)
+        self.assertEqual(summary["total_collections"], 2)
+
+        with open(os.path.join(out_dir, "meta.json"), "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        self.assertTrue(all(c["count"] > 0 for c in meta["collections"]))
+        mould_col = next(c for c in meta["collections"] if c["handle"] == "Silicone & Handmade Moulds")
+        self.assertEqual(mould_col["bulk_in_stock_count"], 1)
+        self.assertEqual(mould_col["image"], "https://cdn.example.com/m1.jpg")
+        self.assertEqual(len(meta["subcollections"]), 2)
 
 
 if __name__ == "__main__":

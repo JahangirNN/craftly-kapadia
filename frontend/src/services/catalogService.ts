@@ -27,14 +27,35 @@ export function filterAndSortProducts(
 ): CatalogProduct[] {
   const query = filters.search.trim().toLowerCase();
   const col = filters.collection;
+  const sub = filters.subcollection;
 
   const filtered = products.filter((p) => {
-    if (filters.bulkInStockOnly && p.bulk_in_stock !== true) {
-      return false;
+    switch (filters.stockFilter) {
+      case 'bulk_in_stock':
+        if (p.bulk_in_stock !== true) return false;
+        break;
+      case 'single_in_stock':
+        if (p.single_in_stock !== true) return false;
+        break;
+      case 'out_of_stock':
+        if (p.bulk_in_stock === true || p.single_in_stock === true) return false;
+        break;
+      case 'all':
+      default:
+        break;
     }
 
-    if (col !== 'ALL' && !p.collections.includes(col) && p.product_type !== col) {
-      return false;
+    if (col !== 'ALL') {
+      const cat = p.category || '';
+      if (cat !== col && !p.collections.includes(col) && p.product_type !== col) {
+        return false;
+      }
+    }
+
+    if (sub !== 'ALL') {
+      if ((p.subcollection || p.product_type || '') !== sub) {
+        return false;
+      }
     }
 
     if (!query) {
@@ -42,6 +63,9 @@ export function filterAndSortProducts(
     }
 
     if (p.title.toLowerCase().includes(query) || p.handle.toLowerCase().includes(query)) {
+      return true;
+    }
+    if ((p.category || '').toLowerCase().includes(query) || (p.subcollection || '').toLowerCase().includes(query)) {
       return true;
     }
     if (p.source_sku.toLowerCase().includes(query)) {
