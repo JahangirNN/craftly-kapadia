@@ -525,6 +525,7 @@ class TestGuruTechniques(unittest.TestCase):
             f.write(f"{ts}.100 | INFO     | sync_catalog:339 - Fast price sweep complete: {{'pages': 39, 'scanned': 9600}}\n")
             f.write(f"{ts}.200 | WARNING  | storage.network:108 - HTTP 429 rate-limited on https://www.justcraftit.in/products/a.js\n")
             f.write(f"{ts}.300 | INFO     | scraper.delta:139 - [DELTA:UPDATE] item-a -> BulkStock True -> False\n")
+            f.write(f"{ts}.350 | INFO     | sync_catalog:358 - [DELTA:TIER1] item-b -> SingleStock True -> False\n")
             f.write(f"{ts}.400 | INFO     | sync_catalog:488 - Checkpoint 500/9700: checked=500, price_changes=1, stock_changes=2\n")
             f.write(f"{ts}.500 | SUCCESS  | __main__:118 - Cycle #1 Completed | Checked: 500, Skipped: 10, Price Shifts: 1, Stock Shifts: 2, Errors: 0\n")
 
@@ -564,7 +565,7 @@ class TestGuruTechniques(unittest.TestCase):
         self.assertEqual(f_res["latest_checkpoint"]["current"], 500)
         self.assertEqual(f_res["warnings_total"], 1)
         self.assertEqual(f_res["warning_categories"]["http_429_rate_limit"], 1)
-        self.assertEqual(f_res["delta_updates"], 1)
+        self.assertEqual(f_res["delta_updates"], 2)
         self.assertEqual(e_res["total_errors"], 1)
         self.assertEqual(c_res["total_indexed"], 2)
         self.assertEqual(c_res["verified_within_2h"], 1)
@@ -616,6 +617,10 @@ class TestGuruTechniques(unittest.TestCase):
         loaded_idx = load_index(base_dir=db_dir)
         self.assertEqual(loaded_idx["unchanged-item"]["source_updated_at"], "2026-12-16T10:00:00+05:30")
 
+        # Bump updated_at only on unchanged-item to verify fast-path ignores updated_at-only bumps
+        raw_unchanged_bumped = dict(raw_unchanged)
+        raw_unchanged_bumped["updated_at"] = "2026-12-19T12:00:00+05:30"
+
         # Now changed-item flips bulk available -> False and price -> 480.00
         raw_changed_live = dict(raw_changed)
         raw_changed_live["updated_at"] = "2026-12-17T08:00:00+05:30"
@@ -625,7 +630,7 @@ class TestGuruTechniques(unittest.TestCase):
         ]
 
         transport = httpx.MockTransport(
-            lambda req: httpx.Response(200, json={"products": [raw_unchanged, raw_changed_live]})
+            lambda req: httpx.Response(200, json={"products": [raw_unchanged_bumped, raw_changed_live]})
         )
         noop_limiter = {
             "acquire_permit": lambda: 0.0,

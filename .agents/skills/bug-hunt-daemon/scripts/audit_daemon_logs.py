@@ -192,7 +192,7 @@ def audit_freshner_log(
             if len(result["warning_samples"]) < 10:
                 result["warning_samples"].append(line)
 
-        if "[DELTA:UPDATE]" in line:
+        if "[DELTA:UPDATE]" in line or "[DELTA:TIER1]" in line:
             result["delta_updates"] += 1
             if len(result["delta_samples"]) < 10:
                 result["delta_samples"].append(line)

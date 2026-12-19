@@ -334,8 +334,7 @@ def apply_tier1_product_diff(
         )
     )
     meta_changed = (
-        updated.get("source_updated_at") != existing.get("source_updated_at")
-        or updated.get("title") != existing.get("title")
+        updated.get("title") != existing.get("title")
         or updated.get("availability") != existing.get("availability")
         or int(existing.get("delist_strikes") or 0) > 0
         or was_delisted
@@ -498,8 +497,7 @@ def run_tier1_catalog_sweep(
                 idx_entry is not None
                 and not idx_entry.get("delisted")
                 and int(idx_entry.get("delist_strikes") or 0) == 0
-                and idx_entry.get("source_updated_at") is not None
-                and idx_entry.get("source_updated_at") == raw.get("updated_at")
+                and idx_entry.get("title") == (raw.get("title") or "").strip()
             ):
                 tiers = classify_dual_tiers(raw.get("variants") or [], is_js_payload=False)
                 if (
