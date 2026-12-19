@@ -1,8 +1,8 @@
 {
   "store": "justcraftit",
-  "exported_at": "2026-12-19T14:58:15Z",
+  "exported_at": "2026-12-19T16:27:41Z",
   "total_products": 9779,
-  "bulk_in_stock_count": 5781,
+  "bulk_in_stock_count": 5780,
   "single_in_stock_count": 6536,
   "verified_count": 9779,
   "with_description_count": 5358,
@@ -117,7 +117,7 @@
       "handle": "Candle & Soap Making",
       "title": "Candle & Soap Making",
       "count": 206,
-      "bulk_in_stock_count": 107,
+      "bulk_in_stock_count": 106,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/wb026-1262588329.jpg?v=1792361739",
       "is_primary": true
     },
