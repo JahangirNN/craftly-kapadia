@@ -1,27 +1,27 @@
 {
   "store": "justcraftit",
-  "exported_at": "2026-12-19T14:27:42Z",
-  "total_products": 9774,
-  "bulk_in_stock_count": 5749,
-  "single_in_stock_count": 6499,
-  "verified_count": 9774,
-  "with_description_count": 5353,
+  "exported_at": "2026-12-19T14:58:15Z",
+  "total_products": 9779,
+  "bulk_in_stock_count": 5781,
+  "single_in_stock_count": 6536,
+  "verified_count": 9779,
+  "with_description_count": 5358,
   "total_collections": 17,
   "total_subcollections": 154,
   "collections": [
     {
       "handle": "Silicone & Handmade Moulds",
       "title": "Silicone & Handmade Moulds",
-      "count": 3204,
-      "bulk_in_stock_count": 2115,
+      "count": 3208,
+      "bulk_in_stock_count": 2126,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/100004-44587170300194_5e082050-697e-452c-bbe6-076f5dfe17f7.jpg?v=1787294613",
       "is_primary": true
     },
     {
       "handle": "Resin, Pigments & Glitters",
       "title": "Resin, Pigments & Glitters",
-      "count": 886,
-      "bulk_in_stock_count": 567,
+      "count": 887,
+      "bulk_in_stock_count": 568,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/ri03015-1262581389.png?v=1792498698",
       "is_primary": true
     },
@@ -45,7 +45,7 @@
       "handle": "Ribbons, PomPoms & Fabrics",
       "title": "Ribbons, PomPoms & Fabrics",
       "count": 662,
-      "bulk_in_stock_count": 338,
+      "bulk_in_stock_count": 355,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/pm105-1262591385.jpg?v=1792274289",
       "is_primary": true
     },
@@ -53,7 +53,7 @@
       "handle": "Acrylic, MDF & Cutouts",
       "title": "Acrylic, MDF & Cutouts",
       "count": 526,
-      "bulk_in_stock_count": 229,
+      "bulk_in_stock_count": 230,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/ac037g-45630870978850_70671229-99b6-42c2-a51b-2e38e04e1c8a.jpg?v=1787693359",
       "is_primary": true
     },
@@ -69,7 +69,7 @@
       "handle": "Painting, Brushes & Art",
       "title": "Painting, Brushes & Art",
       "count": 463,
-      "bulk_in_stock_count": 320,
+      "bulk_in_stock_count": 321,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/ri07049b-1262592626.png?v=1792528338",
       "is_primary": true
     },
@@ -93,7 +93,7 @@
       "handle": "Dry Flowers & Fillers",
       "title": "Dry Flowers & Fillers",
       "count": 336,
-      "bulk_in_stock_count": 177,
+      "bulk_in_stock_count": 178,
       "image": "https://cdn.shopify.com/s/files/1/0724/0623/7273/files/fl001-44592459677986_8a0951d6-7f17-4881-88cb-e0d121bf1703.jpg?v=1797420310",
       "is_primary": true
     },
@@ -152,7 +152,7 @@
       "title": "Silicon Mould",
       "parent": "Silicone & Handmade Moulds",
       "count": 2644,
-      "bulk_in_stock_count": 1738
+      "bulk_in_stock_count": 1745
     },
     {
       "handle": "Handmade Mould",
@@ -229,7 +229,7 @@
       "title": "PAINTING ACC",
       "parent": "Painting, Brushes & Art",
       "count": 48,
-      "bulk_in_stock_count": 33
+      "bulk_in_stock_count": 34
     },
     {
       "handle": "GRASS",
@@ -880,7 +880,7 @@
       "title": "PAINTING BRUSH",
       "parent": "Acrylic, MDF & Cutouts",
       "count": 2,
-      "bulk_in_stock_count": 1
+      "bulk_in_stock_count": 2
     },
     {
       "handle": "POTTERY TOOL",
@@ -1097,7 +1097,7 @@
       "title": "PAINTING ACC",
       "parent": "Dry Flowers & Fillers",
       "count": 1,
-      "bulk_in_stock_count": 0
+      "bulk_in_stock_count": 1
     },
     {
       "handle": "PAINTING BRUSH",
